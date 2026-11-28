@@ -228,6 +228,7 @@ export default function BlockRenderer({ block, as = 'section', stickySelf = fals
           image={background.image}
           video={background.video}
           overlay={background.overlay}
+          className={background.className}
         />
 
         {/* Content layer (above background) */}

@@ -42,7 +42,7 @@ const Posts = ({ content, block }) =>
 // Paints its own background, where it wants it, the way kit's `SectionBackground` does.
 const Painted = ({ block }) =>
   h('div', { className: 'relative' },
-    h(globalThis.uniweb.backgroundRenderer, { ...block.background, className: 'painted' }),
+    h(globalThis.uniweb.backgroundRenderer, { ...block.background, className: [block.background?.className, 'painted'].filter(Boolean).join(' ') }),
     h('p', null, 'Self'))
 const Grid = ({ block }) => h('div', { className: 'grid' }, h(globalThis.uniweb.childBlockRenderer, { from: block }))
 const Nav = () => h('nav', null, 'Menu')
@@ -65,7 +65,8 @@ const Active = () => h('p', { className: 'active' }, globalThis.uniweb.activeWeb
 const foundation = {
   default: {
     meta: { Hero: {}, Posts: { data: { posts: null } }, Painted: { background: 'self' }, Grid: {}, Nav: {}, Peek: {}, PostTitle: {}, Who: {}, Active: {} },
-    capabilities: { layouts: { Docs } },
+    // A named background the foundation draws: its class, on the section's background layer.
+    capabilities: { layouts: { Docs }, backgrounds: { glow: { label: 'Glow', className: 'bg-glow' } } },
   },
   Hero,
   Posts,
@@ -113,6 +114,9 @@ const site = {
         }),
         section('Hero', { theme: 'dark', background: { mode: 'color', color: '#000' } }),
         section('Painted', { background: { mode: 'image', image: { src: '/img/self.jpg' } } }),
+        // a foundation's art, drawn by the runtime and by a section that paints its own
+        section('Hero', { background: 'glow' }),
+        section('Painted', { background: 'glow' }),
       ],
     },
     { route: '/posts', title: 'Posts', fetch: { query: 'posts', as: 'posts' }, sections: [section('Posts')] },
@@ -193,6 +197,15 @@ describe('a whole page renders the same in the browser as in the prerender', () 
     expect(prerender).toMatch(/<div class="background background--video" [^>]*><\/div>/)
   })
 
+  it("⭐ a foundation's named background keeps its class on the layer, in both (2026-11-28)", () => {
+    // The browser's BlockRenderer passed every field but `className`, so the art drawn in the
+    // prerender left the page when the browser rendered over it.
+    const { browser, prerender } = bothWays('/')
+    expect(prerender).toContain('class="background background--art bg-glow"')
+    expect(browser).toContain('class="background background--art bg-glow"')
+    expect(prerender).toContain('class="background background--art bg-glow painted"')
+  })
+
   it('the class a component passes for the background it paints is the layer’s, in both', () => {
     const { prerender } = bothWays('/')
     expect(prerender).toContain('class="background background--image painted"')
@@ -200,9 +213,10 @@ describe('a whole page renders the same in the browser as in the prerender', () 
 
   it("⭐ a `background: 'self'` section's wrapper says so, for the theme to leave it unpainted, in both (2026-11-06)", () => {
     const { prerender, browser } = bothWays('/')
-    // One section on the page paints itself, and only its wrapper carries the mark.
-    expect(prerender.match(/data-uw-background="self"/g)).toHaveLength(1)
-    expect(browser.match(/data-uw-background="self"/g)).toHaveLength(1)
+    // Two sections on the page paint themselves (an image, a foundation's art), and only their
+    // wrappers carry the mark.
+    expect(prerender.match(/data-uw-background="self"/g)).toHaveLength(2)
+    expect(browser.match(/data-uw-background="self"/g)).toHaveLength(2)
   })
 
   it('⭐ a section whose data the browser fetches renders its LOADING state in both', () => {

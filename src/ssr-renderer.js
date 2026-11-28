@@ -37,6 +37,7 @@ import { resolveLayoutTransitions, resolveLayoutLayers, areaWrapperProps } from 
 import { layoutStickiness, sectionStickyProps, sectionScrollMargin, zoneProps } from './sticky.js'
 import { headerOverlay, overlayBoxProps, openingUnderHeader, underHeaderProps, headerAreaProps } from './under-header.js'
 import { DefaultLayout } from './default-layout.js'
+import { surfaceClass } from './surface.js'
 import { writePageAppearance } from './appearance.js'
 import { documentTitle } from './document-title.js'
 import { escapeHtml } from '@uniweb/core/page-shell'
@@ -51,24 +52,15 @@ export { sliceContentForLocale, hydrateDataStore }
 // ============================================================================
 
 /**
- * Valid color contexts for section theming
- */
-const VALID_CONTEXTS = ['light', 'medium', 'dark']
-
-/**
  * Build wrapper props from block configuration.
  * Mirrors getWrapperProps in BlockRenderer.jsx.
  */
 export function getWrapperProps(block) {
-  const theme = block.themeName
   const blockClassName = block.state?.className || ''
 
-  // Empty themeName = Auto → no context class → inherits tokens from :root
-  // Non-empty = Pinned → context class sets tokens directly on the element
-  let contextClass = ''
-  if (theme && VALID_CONTEXTS.includes(theme)) {
-    contextClass = `context-${theme}`
-  }
+  // The section's surface class (`./surface.js`, one rule for both renderers): '' for a section
+  // that follows the scheme, which inherits its tokens from :root.
+  const contextClass = surfaceClass(block)
 
   let className = contextClass
   if (blockClassName) {

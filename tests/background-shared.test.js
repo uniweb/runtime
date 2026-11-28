@@ -65,10 +65,15 @@ describe('withOpacity', () => {
     expect(withOpacity('#ggg', 0.5)).toBe('#ggg')
   })
 
-  it('returns anything else unchanged — a wrong guess paints the wrong colour', () => {
-    expect(withOpacity('rebeccapurple', 0.5)).toBe('rebeccapurple')
-    expect(withOpacity('var(--section)', 0.5)).toBe('var(--section)')
-    expect(withOpacity('oklch(0.7 0.1 250)', 0.5)).toBe('oklch(0.7 0.1 250)')
+  it('keeps the opacity of any other color by mixing it with transparent, which is exact, not a guess', () => {
+    // A color in the theme's words is a `var()` (`primary-100` → `var(--primary-100)`), and a
+    // gradient's `startOpacity` must reach it. ⛔ Until 2026-11-28 anything else came back whole,
+    // its opacity lost.
+    expect(withOpacity('rebeccapurple', 0.5)).toBe('color-mix(in srgb, rebeccapurple 50%, transparent)')
+    expect(withOpacity('var(--section)', 0.5)).toBe('color-mix(in srgb, var(--section) 50%, transparent)')
+    expect(withOpacity('oklch(0.7 0.1 250)', 0.25)).toBe('color-mix(in srgb, oklch(0.7 0.1 250) 25%, transparent)')
+    // Opaque is the color itself.
+    expect(withOpacity('var(--section)', 1)).toBe('var(--section)')
   })
 
   it('⛔ survives a non-string, which the copies did not', () => {

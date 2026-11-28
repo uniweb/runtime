@@ -74,5 +74,11 @@ export function withOpacity(color, opacity) {
     const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
     if (match) return `rgba(${match[1]}, ${match[2]}, ${match[3]}, ${opacity})`
   }
+  // ⭐ Any other color — a token or a palette shade in the theme's words, `var(--primary-500)` —
+  // keeps the opacity by mixing with transparent. ⛔ Until 2026-11-28 it was returned whole, and the
+  // opacity was lost.
+  if (typeof opacity === 'number' && opacity < 1) {
+    return `color-mix(in srgb, ${color} ${Math.round(Math.max(0, opacity) * 100)}%, transparent)`
+  }
   return color
 }

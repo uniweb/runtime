@@ -38,6 +38,7 @@ import { layoutStickiness, sectionStickyProps, sectionScrollMargin, zoneProps } 
 import { headerOverlay, overlayBoxProps, openingUnderHeader, underHeaderProps, headerAreaProps } from './under-header.js'
 import { DefaultLayout } from './default-layout.js'
 import { surfaceClass } from './surface.js'
+import { pageStructuredData } from './structured-data.js'
 import { writePageAppearance } from './appearance.js'
 import { documentTitle } from './document-title.js'
 import { escapeHtml } from '@uniweb/core/page-shell'
@@ -804,6 +805,14 @@ function writeHeadMeta(html, page) {
   head = head.replace(/<link\b[^>]*\bhreflang=["'][^"']*["'][^>]*>\s*/gi, '')
   for (const { hreflang, url } of meta.alternates || []) {
     written.push(`<link rel="alternate" hreflang="${escapeHtml(hreflang)}" href="${escapeHtml(url)}">`)
+  }
+  // ⭐ What the site and the page are, as JSON-LD (`structured-data.js`), keyed by the page's
+  // canonical, which the browser compares to drop it once the visitor is on another page
+  // (`useHeadMeta`). None where the address is unknown, as no canonical is.
+  head = head.replace(/<script\b[^>]*\bdata-uw-structured-data\b[^>]*>[\s\S]*?<\/script>\s*/gi, '')
+  const structured = meta.canonical && typeof page?.getHeadMeta === 'function' ? pageStructuredData(page) : null
+  if (structured) {
+    written.push(`<script type="application/ld+json" data-uw-structured-data="${escapeHtml(meta.canonical)}">${jsonForScript(structured)}</script>`)
   }
   return `${head}${written.join('\n')}\n${html.slice(end)}`
 }

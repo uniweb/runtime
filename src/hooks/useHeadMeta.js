@@ -190,6 +190,13 @@ export function useHeadMeta(meta, options = {}) {
 
     setAlternates(meta.alternates)
 
+    // The prerendered page's structured data describes that page alone (`structured-data.js`, keyed
+    // by its canonical): once the visitor is on another page, it goes. Rebuilding it here would put
+    // its builder in every site's bundle, and what reads it reads the page a visit starts on.
+    for (const block of document.querySelectorAll('script[data-uw-structured-data]')) {
+      if (block.getAttribute('data-uw-structured-data') !== (meta.canonical || '')) block.remove()
+    }
+
     // Cleanup function - reset to defaults on unmount
     return () => {
       // We don't remove tags on cleanup because another page will set them

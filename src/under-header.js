@@ -2,7 +2,9 @@
  * The header laid over a page's opening section — `underHeader`, a setting of the section.
  *
  * A page that opens with a section that can sit under the header (`underHeader: true`: its type's
- * default in `meta.js`, or its author's) has the header lie over it. The header's box takes no room
+ * default in `meta.js`, or its author's) has the header lie over it, unless the page's layout sets its
+ * body beside its header (`underHeader: false` in the layout's `meta.js`, core's
+ * `Block#liesUnderHeader`). The header's box takes no room
  * in the flow, so the section starts at the top of the window and its picture reaches up behind a
  * see-through header; the header keeps its own height inside that box, and stays in view if it
  * sticks. Pure, so both renderers (`components/Layout.jsx`, `ssr-renderer.js`) build the same page,

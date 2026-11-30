@@ -27,8 +27,12 @@ function Placed({ header, body, footer }) {
   return React.createElement('div', { 'data-layout': 'placed' }, header, React.createElement('main', null, body), footer)
 }
 
-function foundation({ meta = {}, layout = false, transitions, layers } = {}) {
-  const layoutMeta = { ...(transitions ? { transitions } : {}), ...(layers !== undefined ? { layers } : {}) }
+function foundation({ meta = {}, layout = false, transitions, layers, underHeader } = {}) {
+  const layoutMeta = {
+    ...(transitions ? { transitions } : {}),
+    ...(layers !== undefined ? { layers } : {}),
+    ...(underHeader !== undefined ? { underHeader } : {}),
+  }
   return {
     default: {
       meta: { Nav: { sticky: true, height: '4rem' }, Hero: { underHeader: true }, Text: {}, Credits: {}, ...meta },
@@ -111,6 +115,14 @@ describe("a foundation's layout: the header's area wrapper over the opening sect
     expect(prerender).toBe(browser)
     expect(prerender).toContain('data-uw-sticky="area" data-uw-header="over"')
     expect(prerender).toMatch(/<div style="position:sticky;top:0px;z-index:2;height:0;min-height:0"/)
+  })
+
+  it("⭐ a layout that sets its body beside its header (`underHeader: false` in its meta) keeps the header's box in the flow, whatever the opening section asks — the same in both renderers", () => {
+    const { page, browser, prerender } = bothWays(site(), { layout: true, underHeader: false })
+    expect(page.getBodyBlocks()[0].underHeader).toBe(true)
+    expect(prerender).toBe(browser)
+    expect(prerender).not.toContain('data-uw-header="over"')
+    expect(prerender).not.toContain('height:0;min-height:0')
   })
 })
 

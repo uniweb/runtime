@@ -36,6 +36,7 @@ function stubDocument() {
         add: (c) => classes.add(c),
         remove: (c) => classes.delete(c),
         contains: (c) => classes.has(c),
+        replace: (from, to) => classes.delete(from) && !!classes.add(to),
       },
     },
   }
@@ -180,6 +181,85 @@ describe('initAppearance — what gets written to the document', () => {
     }
     expect(initAppearance(appearance)).toBeNull()
     expect(classes.size).toBe(0)
+  })
+})
+
+describe('initAppearance — printing', () => {
+  // The window's print events: what each listener does when the browser fires it.
+  function stubPrintEvents() {
+    const listeners = {}
+    globalThis.window.addEventListener = (type, listener) => {
+      ;(listeners[type] ||= []).push(listener)
+    }
+    return { listeners, fire: (type) => (listeners[type] || []).forEach((listener) => listener()) }
+  }
+
+  it('prints a page in the dark scheme in the light one, and gives the dark back after', () => {
+    stubStorage({ 'uniweb-appearance': 'dark' })
+    const classes = stubDocument()
+    const { fire } = stubPrintEvents()
+    initAppearance({ default: 'light', allowToggle: true })
+    expect(classes.has('scheme-dark')).toBe(true)
+
+    fire('beforeprint')
+    expect(classes.has('scheme-light')).toBe(true)
+    expect(classes.has('scheme-dark')).toBe(false)
+
+    fire('afterprint')
+    expect(classes.has('scheme-dark')).toBe(true)
+    expect(classes.has('scheme-light')).toBe(false)
+    // The visitor's choice is the screen's: printing stored nothing.
+    expect(localStorage.getItem('uniweb-appearance')).toBe('dark')
+  })
+
+  it('prints a dark default in light too, and a dark system’s page', () => {
+    let classes = stubDocument()
+    let { fire } = stubPrintEvents()
+    initAppearance({ default: 'dark', allowToggle: false })
+    fire('beforeprint')
+    expect(classes.has('scheme-light')).toBe(true)
+    fire('afterprint')
+    expect(classes.has('scheme-dark')).toBe(true)
+
+    stubMatchMedia(true)
+    classes = stubDocument()
+    ;({ fire } = stubPrintEvents())
+    initAppearance({ default: 'system', allowToggle: false, respectSystemPreference: true })
+    expect(classes.has('scheme-dark')).toBe(true)
+    fire('beforeprint')
+    // `scheme-light` present, so the theme's `:root:not(.scheme-light)` system rule leaves it too.
+    expect(classes.has('scheme-light')).toBe(true)
+    expect(classes.has('scheme-dark')).toBe(false)
+  })
+
+  it('gives the dark back after a print that announced itself twice', () => {
+    stubStorage({ 'uniweb-appearance': 'dark' })
+    const classes = stubDocument()
+    const { fire } = stubPrintEvents()
+    initAppearance({ default: 'light', allowToggle: true })
+    fire('beforeprint')
+    fire('beforeprint')
+    fire('afterprint')
+    fire('afterprint')
+    expect(classes.has('scheme-dark')).toBe(true)
+    expect(classes.has('scheme-light')).toBe(false)
+  })
+
+  it('leaves a page in the light scheme as it is', () => {
+    const classes = stubDocument()
+    const { fire } = stubPrintEvents()
+    initAppearance({ default: 'light', allowToggle: true })
+    fire('beforeprint')
+    fire('afterprint')
+    expect(classes.has('scheme-light')).toBe(true)
+    expect(classes.has('scheme-dark')).toBe(false)
+  })
+
+  it('listens for nothing on a site that has no dark scheme', () => {
+    const { listeners } = stubPrintEvents()
+    initAppearance({ default: 'light', allowToggle: false, schemes: ['light'] })
+    initAppearance(undefined)
+    expect(listeners).toEqual({})
   })
 })
 

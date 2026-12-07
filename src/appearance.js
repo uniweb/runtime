@@ -37,6 +37,9 @@
  * module const, or a helper call would survive `toString()` as an undefined
  * identifier at first paint. appearance.test.js pins the equivalence.
  *
+ * Paper is light. The SPA boot also has a page printed from the dark scheme print in the light one
+ * (`printInLight`): printing is a third reader of the scheme, after the screen's two.
+ *
  * Environment-neutral by construction. `applyBootScheme` no-ops its DOM writes
  * outside a browser, and `renderAppearanceBootScript` only stringifies — so
  * ssr-renderer.js can import this module in Node and in a server-side isolate.
@@ -170,7 +173,35 @@ export function initAppearance(appearance) {
   const opts = resolveAppearanceBoot(appearance)
   if (!opts) return null
 
-  return applyBootScheme(opts.respectSystem, opts.fallback, opts.honorStored)
+  const scheme = applyBootScheme(opts.respectSystem, opts.fallback, opts.honorStored)
+  printInLight()
+  return scheme
+}
+
+/**
+ * Paper is light: a page printed from the dark scheme prints in the light one, and the dark scheme
+ * comes back when the printing ends. A browser prints without backgrounds unless it is asked to, so
+ * the dark scheme's light text would print faint on white paper, and what a foundation keys to the
+ * scheme, such as a picture's dark version, would print as the screen shows it. Nothing is stored:
+ * the visitor's choice is the screen's.
+ *
+ * Only the boot registers it, once a site has a dark scheme to leave (`initAppearance`). A host's
+ * render and the pre-paint script don't: a page prints after the runtime has booted.
+ */
+function printInLight() {
+  if (!globalThis.window?.addEventListener) return
+  const { classList } = document.documentElement
+  // The page holds one scheme class at a time (`applyBootScheme`, kit's `useAppearance`), so
+  // replacing it says whether the page was dark. A second `beforeprint` finds it light already and
+  // leaves the dark to come back.
+  let switched = false
+  window.addEventListener('beforeprint', () => {
+    if (classList.replace(DARK_SCHEME_CLASS, LIGHT_SCHEME_CLASS)) switched = true
+  })
+  window.addEventListener('afterprint', () => {
+    if (switched) classList.replace(LIGHT_SCHEME_CLASS, DARK_SCHEME_CLASS)
+    switched = false
+  })
 }
 
 /**

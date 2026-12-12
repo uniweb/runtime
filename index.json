@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "@uniweb/runtime",
   "integrityAlgorithm": "per-file: sha256 of the file bytes, lowercase hex. per-group: sha256-<lowercase hex of sha256(utf8(  the per-file hex digests, SORTED as strings, joined with LF, no trailing newline  ))>. Hashes contents only — never paths, sizes or names; duplicates are not collapsed.",
-  "latest": "1.6.24",
+  "latest": "1.6.25",
   "minUsable": "1.6.2",
   "versions": {
     "0.9.7": {
@@ -46171,6 +46171,277 @@
       "integrity": {
         "browser": "sha256-42f8f3fc130d7819e775dd828c06effa58730d99b90d8d2e9ddce1b6c3ce2966",
         "isolate": "sha256-d8bd4954855ed698b97591040b0bd097d4a03d08b4da47ff9945277fdfbfc052"
+      }
+    },
+    "1.6.25": {
+      "published": "2026-12-12T17:43:58.837Z",
+      "files": {
+        "browser": [
+          {
+            "path": "public/app/_importmap/@uniweb-core.js",
+            "size": 2931,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "a6c789d079e4eefb261a9e52ae4fc97399ea0433077ac8d20b3b9c90766cdeaa"
+          },
+          {
+            "path": "public/app/_importmap/@uniweb-runtime-default-fetcher.js",
+            "size": 6189,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "b242d8e231816856657a133ff8d028b5fd7093c83d304692b6ea2226b734fb66"
+          },
+          {
+            "path": "public/app/_importmap/@uniweb-runtime-foundation-loader.js",
+            "size": 1418,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "a6062ba38b5083c6796a125ac476ea517f2d422ddb59ee009aa4b1d2bc8eafd0"
+          },
+          {
+            "path": "public/app/_importmap/@uniweb-runtime-provider.js",
+            "size": 549,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "6758607b505d629e0a31f7a3e6c979ac11b231835b7d97950fa19d7bc00315b4"
+          },
+          {
+            "path": "public/app/_importmap/@uniweb-runtime-setup.js",
+            "size": 855,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "39b8f919989e1d98560d30cc759c60e1b06a05c6e8b240f5d69d431d8a16e6ec"
+          },
+          {
+            "path": "public/app/_importmap/@uniweb-theming.js",
+            "size": 23973,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "0ccbd3d6e8fed1c276228492f74ca8102758a38ee1b791a0786447ee161dd496"
+          },
+          {
+            "path": "public/app/_importmap/react-dom-client.js",
+            "size": 334,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "3d1ff8d5c2f10bd9424da8618b643a6220ec83d4435d4841d36761ff8c23c91a"
+          },
+          {
+            "path": "public/app/_importmap/react-dom-server.js",
+            "size": 203900,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "0051feb686672e0bee78912be779ab666117f054c5dbad300e93ae238bf68c74"
+          },
+          {
+            "path": "public/app/_importmap/react-dom.js",
+            "size": 793,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "bdcb5b61118585d8fac6f0f2dc24f8d399a0facb4c492461a2ec0186f587e1a6"
+          },
+          {
+            "path": "public/app/_importmap/react-jsx-dev-runtime.js",
+            "size": 347,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "6c472f5447ca6daf1fc883da683442fd00df9a5c95236f52c6a54ef6da8d0279"
+          },
+          {
+            "path": "public/app/_importmap/react-jsx-runtime.js",
+            "size": 246,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "db6aa70fd3b9b9ab2589bb18954af19d447e2a7d407b5dcc73c9c8ec12900418"
+          },
+          {
+            "path": "public/app/_importmap/react-router-dom.js",
+            "size": 583,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "0e88b8ce92504477d77b3ef161363d9788d63f1df79ef555d8e33771624a8c0d"
+          },
+          {
+            "path": "public/app/_importmap/react.js",
+            "size": 1873,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "e251cfd61c98852565ddd8db89fe1ac120c2e1ffbb2c32e7f56b74e8cae38f38"
+          },
+          {
+            "path": "public/app/assets/PageRenderer-id8RZ0V_.js",
+            "size": 24645,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "f511022582339db89c7423fc2c1f7ac79abf5105c656b518ee1ffbfadf38f5b0"
+          },
+          {
+            "path": "public/app/assets/_commonjsHelpers-CqkleIqs.js",
+            "size": 116,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "4c81dcd54e7e877a79145c4c6fde30ac0e8d857f412b73f48f6970e5d7eab938"
+          },
+          {
+            "path": "public/app/assets/_importmap_react-BEegWU2A.js",
+            "size": 137,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "6079dd84e735d3857d2e7e5d783cb9499b1137d24ecc0af2f3d24591e78cc951"
+          },
+          {
+            "path": "public/app/assets/_importmap_react-router-dom-BFWaC3jp.js",
+            "size": 42487,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "898fe0ff950c1b23f452946f2eafb87344c68fdaf745b6a6c53209f4d9cc8155"
+          },
+          {
+            "path": "public/app/assets/client-BYb3PRXd.js",
+            "size": 209070,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "587c02defbc169c93e968939eb1fee0f02a12097d605c651c1af022287e7d49e"
+          },
+          {
+            "path": "public/app/assets/document-tracking-C896jmET.js",
+            "size": 2779,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "c2d6c3fbffe8902c92ff528c85a4ab88eb8e4e9db4a94a0aafc50cad69769634"
+          },
+          {
+            "path": "public/app/assets/index-BUW9V29z.js",
+            "size": 7945,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "6cfdb3152bafd83e8ae61dcb6bbeeee151112a137f95bb4892d6ccf0b57dda4f"
+          },
+          {
+            "path": "public/app/assets/index-BtIQMdgs.js",
+            "size": 3971,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "c60593066b1123e1e74373a33b905bc558e736abb01940d3b338b9732e983de6"
+          },
+          {
+            "path": "public/app/assets/index-DTgT8bnX.js",
+            "size": 5151,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "c76d903baf8cbfdfbeefe109e6942f0dff7cf98d6e7800ce5e80632c9d068669"
+          },
+          {
+            "path": "public/app/assets/index-oinjX2qs.js",
+            "size": 58975,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "5b3ca0fcbba371d085dba3985691204ec74e756732f2df55e65342da8d2a3f47"
+          },
+          {
+            "path": "public/app/assets/jsx-runtime-0PlsXv6K.js",
+            "size": 550,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "22f09c1e411626302e4a85d6b355ef2804bee8a25b023548836a19a35f059404"
+          },
+          {
+            "path": "public/app/assets/link-intent-CwaQV82V.js",
+            "size": 1160,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "de73f9e67e5384199027a244a7da66fb2dc3ce5929e73d812d116a2e0becf95a"
+          },
+          {
+            "path": "public/app/assets/page-data-tmVAQBEw.js",
+            "size": 27638,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "e4acbdd854355b17cd21189ffbbdb49390c11e061c1c1f7297dba89c50d151b2"
+          },
+          {
+            "path": "public/app/assets/provider-BbHmr3k0.js",
+            "size": 6420,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "8e4d4c3bc4a9e560bf297dcb36cb5501b6b95e62295c4233178e6391a8f2adc4"
+          },
+          {
+            "path": "public/app/assets/query-evaluation-D27uEhW2.js",
+            "size": 18012,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "5f78a21880b7d38e185c73a3d2782117ecad4ca4fd64d9b51d3fbf52e2a19609"
+          },
+          {
+            "path": "public/app/assets/readable-RksT8Uze.js",
+            "size": 9483,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "4048d6d97c413c680a79afa3b3c91035e8d220ff56753c5eceee250d85b3a291"
+          },
+          {
+            "path": "public/app/assets/script-loader-BX4vpRWk.js",
+            "size": 851,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "e9704c9e1b757e66afb70d0faf2b194a8ad44de567752ba90763362615d3a263"
+          },
+          {
+            "path": "public/app/assets/section-overrides-D9bcvg0X.js",
+            "size": 2304,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "439beed829399c4de3ffb138b924de556838c46117e65af3aa23a91ca70d0182"
+          },
+          {
+            "path": "public/app/assets/section-views-kqo5Gtoq.js",
+            "size": 620,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "3d88d086a5d217b7a1a019e604c383959e6979265b1f3b7a931cbea527e18304"
+          },
+          {
+            "path": "public/app/assets/services-C6R4eipL.js",
+            "size": 5737,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "edbb35a21ba04e8c65e134600b392e31c9d5ad35dfe0f91a2bb189ded8e85aa8"
+          },
+          {
+            "path": "public/app/assets/setup-C8vKtANE.js",
+            "size": 9791,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "0beabe8c36bb31d3c9509a234ed35a92d2673b692d60018b28c75328ca06230d"
+          },
+          {
+            "path": "public/app/assets/theme-Dgp6EYVX.js",
+            "size": 2294,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "f20060cb7235320ec0f131466ff79586fe87a3d0fb38e08fadecd73f7c3f769c"
+          },
+          {
+            "path": "public/app/assets/values-BULJkVTD.js",
+            "size": 1237,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "168b4dbee83825ac3d7f6fb41090e33acdc6de3f9d00937951a30e108cfacff7"
+          },
+          {
+            "path": "public/app/index.html",
+            "size": 2882,
+            "contentType": "text/html; charset=utf-8",
+            "sha256": "d3a4ca68004214e3cd198343067438a5c93d99527fd623702167574b48c88f6b"
+          },
+          {
+            "path": "public/app/manifest.json",
+            "size": 1587,
+            "contentType": "application/json; charset=utf-8",
+            "sha256": "732b4455d33e178e0671ce8bc8cc153679b5ea7d7cf706f2804384cc41b4e197"
+          }
+        ],
+        "isolate": [
+          {
+            "path": "internal/shims/react-dom.js",
+            "size": 1000,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "420aebf62e4c45df3f3c0221b73b96746c5d8fb637704616e9989b1edc90ae05"
+          },
+          {
+            "path": "internal/shims/react-jsx-runtime.js",
+            "size": 330,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "8e163d8e7fb48d274d8d4090ebd429b478741f8e3dff0277c2c67ce00bbe641c"
+          },
+          {
+            "path": "internal/shims/react.js",
+            "size": 2372,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "b1f79ead61e8aeb14bf967d908550ba650f7547958ae58ba6aa8f7e99609d0be"
+          },
+          {
+            "path": "internal/shims/uniweb-core.js",
+            "size": 4528,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "6fde26968efa57b139548b8f435f75b563abae7e6ef9e25f27b067792d5acc0b"
+          },
+          {
+            "path": "internal/worker-runtime.js",
+            "size": 1338922,
+            "contentType": "text/javascript; charset=utf-8",
+            "sha256": "069686ff0a7e5609275bc23de6cb2c3037597a4775e5df4d6623e4f127224afe"
+          }
+        ]
+      },
+      "integrity": {
+        "browser": "sha256-9af3c8bb7ec2469573d7b68b962b6b57a399c296dbbf84719727ac5ac9919ea1",
+        "isolate": "sha256-f1961117194231047a65be43e994292bd0288218194a6f3fcd18d811c68edb82"
       }
     }
   }

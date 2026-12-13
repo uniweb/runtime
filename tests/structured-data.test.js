@@ -54,6 +54,15 @@ describe('pageStructuredData', () => {
     expect(crumbs.itemListElement.map((item) => item.position)).toEqual([1, 2, 3])
   })
 
+  it('the organizations the publisher belongs to, each by its address, its name or both', () => {
+    const website = site({ url: ADDRESS, seo: { publisher: { ...PUBLISHER, memberOf: ['https://hub.example/', { name: 'Calder Bay Chamber' }] } } })
+    const [dentist] = nodes(pageStructuredData(pageOf(website, '/')), 'Dentist')
+    expect(dentist.memberOf).toEqual([
+      { '@type': 'Organization', url: 'https://hub.example/' },
+      { '@type': 'Organization', name: 'Calder Bay Chamber' },
+    ])
+  })
+
   it('no publisher states none: an Organization is not guessed', () => {
     const data = pageStructuredData(pageOf(site({ url: ADDRESS }), '/services'))
     expect(data['@graph'].map((node) => node['@type'])).toEqual(['WebSite', 'WebPage', 'BreadcrumbList'])

@@ -10,7 +10,8 @@
  *
  * ⭐ DERIVED, NEVER AUTHORED. It is made from what the page holds: the site's name, address and
  * language, the page's title, description and place in the site, and who the site is for
- * (`seo.publisher`), the one fact the content has no other home for [Diego, 2026-11-28]. What a
+ * (`seo.publisher`), the one fact the content has no other home for [Diego, 2026-11-28], with the
+ * organizations it belongs to (`memberOf`), which is how a network's site finds its members. What a
  * section shows — a question and its answer, an event — is the foundation's to state, with kit's
  * `<StructuredData>`, which points at these nodes by their `@id`s.
  *
@@ -80,6 +81,7 @@ export function pageStructuredData(page) {
       url: home,
       [type === 'Person' ? 'image' : 'logo']: logo,
       sameAs: publisher.profiles,
+      memberOf: publisher.memberOf?.map((one) => compact({ '@type': 'Organization', name: one.name, url: one.url })),
     }))
   }
 

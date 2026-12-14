@@ -10,6 +10,9 @@
  * and removed when it has none — as it must be, or a tag of the page before survives a
  * navigation. ⛔ Until 2026-10-25 this removed the canonical of every page that did not
  * author one, after the prerendered HTML had stated it.
+ *
+ * The home page's verification tags (`seo.verification`) are not among them: a verifier reads the
+ * home page's HTML, so they are written there alone (`writeHeadMeta`) and stay as it was served.
  */
 
 import { useEffect, useRef } from 'react'

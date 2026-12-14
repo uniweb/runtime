@@ -645,7 +645,8 @@ export { escapeHtml }
  * Common operations shared by both build and cloud:
  * - Replace #root div with rendered HTML
  * - Update page title
- * - Write the page's head tags — description, canonical, hreflang, Open Graph (`writeHeadMeta`)
+ * - Write the page's head tags — description, canonical, hreflang, Open Graph, and on the home page
+ *   the site's verification tags (`writeHeadMeta`)
  * - Inject section override CSS
  * - Inject the pre-paint appearance script
  *
@@ -806,6 +807,17 @@ function writeHeadMeta(html, page) {
   for (const { hreflang, url } of meta.alternates || []) {
     written.push(`<link rel="alternate" hreflang="${escapeHtml(hreflang)}" href="${escapeHtml(url)}">`)
   }
+  // ⭐ The site's verification tags (`seo.verification`), on its home page alone: each is a proof,
+  // for a search engine, an ad network or a hub, that whoever holds the code controls the site,
+  // and a verifier reads the home page's HTML. So the browser neither writes nor removes them:
+  // `useHeadMeta` manages the page's own tags, and these stay as the page was served.
+  if (page?.getNavRoute?.() === '/') {
+    const tags = verificationTags(page.website?.config?.seo?.verification, metaTags)
+    for (const name of new Set(tags.map(([name]) => name))) {
+      head = head.replace(new RegExp(`<meta\\b[^>]*\\bname=["']${name.replace(/\./g, '\\.')}["'][^>]*>\\s*`, 'gi'), '')
+    }
+    for (const [name, code] of tags) written.push(`<meta name="${name}" content="${escapeHtml(code)}">`)
+  }
   // ⭐ What the site and the page are, as JSON-LD (`structured-data.js`), keyed by the page's
   // canonical, which the browser compares to drop it once the visitor is on another page
   // (`useHeadMeta`). None where the address is unknown, as no canonical is.
@@ -815,6 +827,32 @@ function writeHeadMeta(html, page) {
     written.push(`<script type="application/ld+json" data-uw-structured-data="${escapeHtml(meta.canonical)}">${jsonForScript(structured)}</script>`)
   }
   return `${head}${written.join('\n')}\n${html.slice(end)}`
+}
+
+/** A verification tag's name, as verifiers give them: `google-site-verification`, `msvalidate.01`. */
+const VERIFICATION_NAME = /^[A-Za-z][\w.:-]{0,63}$/
+
+/**
+ * The `[name, code]` pairs `seo.verification` states: a map from a tag's name to its code, or to a
+ * list of codes, for two owners or two hubs that each verify the site. A name the head writes
+ * itself (`description`, `og:title`) is left out, as is a name or a code that isn't one.
+ *
+ * @param {unknown} raw
+ * @param {Array<[string, string]>} own - the head's own tags, as `[attribute, name]`
+ * @returns {Array<[string, string]>}
+ */
+function verificationTags(raw, own) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return []
+  const taken = new Set(own.map(([, name]) => name))
+  const pairs = []
+  for (const [name, value] of Object.entries(raw)) {
+    if (!VERIFICATION_NAME.test(name) || taken.has(name)) continue
+    for (const code of Array.isArray(value) ? value : [value]) {
+      const text = typeof code === 'string' || typeof code === 'number' ? String(code).trim() : ''
+      if (text) pairs.push([name, text])
+    }
+  }
+  return pairs
 }
 
 // ============================================================================

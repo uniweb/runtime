@@ -183,3 +183,66 @@ describe('⭐ parity — navigating leaves exactly the next page’s tags, none 
     })
   }
 })
+
+describe('⭐ verification tags (`seo.verification`) — the home page’s prerendered head alone', () => {
+  // As a verifier gives them, with the values an author can get wrong.
+  const verification = {
+    'google-site-verification': 'abc-123_XYZ',
+    'msvalidate.01': 3141592, // YAML reads a code of digits as a number
+    'hub-site-verification': ['first', ' second '], // two hubs, each with its own code
+    'p:domain_verify': '', // no code yet
+    description: 'not a verification', // a name the head writes itself
+    'two words': 'x', // not a tag's name
+  }
+  const verified = (config = {}) => site({ url: ADDRESS, seo: { image: '/og/default.png', verification }, ...config })
+  const home = (website) => injectPageContent(STALE_SHELL, '<p>x</p>', pageOf(website, '/'))
+  const named = (tags) => tags.filter((t) => /^meta name=(google-site-verification|msvalidate\.01|hub-site-verification|p:domain_verify|two words) /.test(t))
+
+  it('writes each code on the home page, a list as one tag per code', () => {
+    expect(named(headTags(home(verified())))).toEqual([
+      'meta name=google-site-verification abc-123_XYZ',
+      'meta name=hub-site-verification first',
+      'meta name=hub-site-verification second',
+      'meta name=msvalidate.01 3141592',
+    ])
+  })
+
+  it('leaves out an empty code, a name that isn’t one, and a name the head writes itself', () => {
+    const tags = headTags(home(verified({ description: 'Software architect.' })))
+    expect(tags.filter((t) => t.startsWith('meta name=description'))).toEqual(['meta name=description Software architect.'])
+    expect(tags.some((t) => t.includes('p:domain_verify') || t.includes('two words'))).toBe(false)
+  })
+
+  it('writes none on any other page', () => {
+    const tags = headTags(injectPageContent(STALE_SHELL, '<p>x</p>', pageOf(verified(), '/books')))
+    expect(named(tags)).toEqual([])
+  })
+
+  it('writes them on the home page in every language', () => {
+    const website = verified({ url: 'https://example.com', languages: ['en', 'fr'] })
+    website.setActiveLocale('fr')
+    expect(named(headTags(home(website)))).toHaveLength(4)
+  })
+
+  it('replaces a tag of the same name the shell carries, on the home page alone', () => {
+    const shell = STALE_SHELL.replace('</head>', '<meta name="google-site-verification" content="from-head-html">\n</head>')
+    const website = verified()
+    const onHome = injectPageContent(shell, '<p>x</p>', pageOf(website, '/'))
+    expect(named(headTags(onHome)).filter((t) => t.includes('google'))).toEqual(['meta name=google-site-verification abc-123_XYZ'])
+    const elsewhere = injectPageContent(shell, '<p>x</p>', pageOf(website, '/books'))
+    expect(named(headTags(elsewhere))).toEqual(['meta name=google-site-verification from-head-html'])
+  })
+
+  it('escapes a code', () => {
+    const website = site({ url: ADDRESS, seo: { verification: { 'hub-site-verification': 'a"><script>x</script>' } } })
+    expect(home(website)).toContain('<meta name="hub-site-verification" content="a&quot;&gt;&lt;script&gt;x&lt;/script&gt;">')
+  })
+
+  it('the browser neither writes nor removes them: they stay as the page was served', () => {
+    const website = verified()
+    globalThis.document = fakeDocument(home(website))
+    useHeadMeta(pageOf(website, '/').getHeadMeta(), { siteName: website.name })
+    useHeadMeta(pageOf(website, '/books').getHeadMeta(), { siteName: website.name })
+    expect(named(globalThis.document.tags())).toHaveLength(4)
+  })
+})

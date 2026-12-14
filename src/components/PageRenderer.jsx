@@ -185,11 +185,19 @@ export default function PageRenderer() {
   // the page title starts as the template name (e.g. '[id]'). Subscribe to
   // DataStore updates so we re-render once the collection loads — _createDynamicPage
   // then runs again with fresh data and sets the correct title/notFound state.
+  //
+  // ⭐ And ask for the page's own record, which names it, as a navigation does (`navigation.js`)
+  // and as a host's data step does before it prerenders (`load-page-data.js`). Held already, it
+  // costs no request. ⛔ Until 2026-12-14 nothing here asked it, so a visit that started on such a
+  // page with nothing prerendered had only its sections' questions answered; where they took the
+  // record whole from the records service, none was the one the page names itself from, and the
+  // page kept the template's title, never claimed a not-found, and was made again on every render.
   const isDynamicPending = !!(page?.dynamicContext && !website?._dynamicPageCache?.has(location.pathname))
   useEffect(() => {
     if (!isDynamicPending || !website?.dataStore) return
+    website.entityStore?.fetchPageRecord(page).catch(() => {})
     return website.dataStore.subscribe(forceUpdate)
-  }, [isDynamicPending, website])
+  }, [isDynamicPending, website, location.pathname])
 
   // ─── Early returns (after all hooks) ───
 

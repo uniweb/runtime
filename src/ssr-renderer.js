@@ -874,7 +874,9 @@ function verificationTags(raw, own) {
  * @param {string} options.baseHtml - Assembled HTML shell (with site content already injected)
  * @param {Object} options.website - Initialized Website instance (from initPrerender)
  * @param {Object} options.siteContent - Site content object (to find dynamic templates)
- * @returns {{ html: string, hasNotFoundPage: boolean }}
+ * @returns {{ html: string, hasNotFoundPage: boolean, error: { type: string, message: string }|null }}
+ *   `error` says why the site's own 404 page isn't in `html`, as `renderPage` reports it. ⛔ Until
+ *   2026-12-19 it was dropped, and a build wrote an empty 404.html and called it the 404 page.
  */
 export function generate404Html({ baseHtml, website, siteContent }) {
   // Extract patterns for routes that remain as dynamic templates (prerender: false)
@@ -896,9 +898,12 @@ export function generate404Html({ baseHtml, website, siteContent }) {
   // Pre-render the custom 404 page content into #root (if the site defines one),
   // otherwise inject a default 404 message so the page isn't blank before JS loads
   const notFoundPage = website.getNotFoundPage()
+  let error = null
   if (notFoundPage) {
     const notFoundResult = renderPage(notFoundPage, website)
-    if (notFoundResult && !notFoundResult.error) {
+    if (notFoundResult?.error) {
+      error = notFoundResult.error
+    } else if (notFoundResult) {
       html = injectPageContent(html, notFoundResult.renderedContent, notFoundPage, {
         sectionOverrideCSS: notFoundResult.sectionOverrideCSS,
       })
@@ -926,5 +931,5 @@ export function generate404Html({ baseHtml, website, siteContent }) {
     html = html.replace('</body>', () => `${dynamicScript}\n</body>`)
   }
 
-  return { html, hasNotFoundPage: !!notFoundPage }
+  return { html, hasNotFoundPage: !!notFoundPage, error }
 }

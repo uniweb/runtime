@@ -61,3 +61,23 @@ describe('the 404 shell lists every parametric route', () => {
     expect(html).toContain('docs')
   })
 })
+
+describe('a 404 page that cannot render', () => {
+  it('⛔ says why, rather than handing back an empty page as the 404 page', () => {
+    const siteContent = {
+      config: { base: '/', defaultLanguage: 'en', languages: ['en'] },
+      pages: [{ route: '/', title: 'Home', sections: [] }],
+      // Content promised and not there: the one failure that needs no foundation to make.
+      notFound: { route: '/404', title: 'Not found', hasContent: true },
+    }
+    const { html, hasNotFoundPage, error } = generate404Html({ baseHtml: SHELL, website: new Website({ content: siteContent }), siteContent })
+    expect(hasNotFoundPage).toBe(true)
+    expect(error).toMatchObject({ type: 'content-not-loaded' })
+    expect(html).toBe(SHELL)
+  })
+
+  it('CONTROL — a site with no 404 page of its own has no error', () => {
+    const siteContent = { config: { base: '/' }, pages: [{ route: '/', title: 'Home', sections: [] }] }
+    expect(generate404Html({ baseHtml: SHELL, website: new Website({ content: siteContent }), siteContent }).error).toBe(null)
+  })
+})

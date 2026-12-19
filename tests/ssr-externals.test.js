@@ -2,7 +2,7 @@
  * The SSR bundle must not inline `@uniweb/core`, including its subpaths.
  *
  * ⛔ The failure this guards is SILENT and produces no import to grep for.
- * Rollup's string matcher is exact, so a `'@uniweb/core'` entry leaves
+ * The bundler's string matcher is exact, so a `'@uniweb/core'` entry leaves
  * `@uniweb/core/datastore` to be bundled in. The output then holds a FROZEN copy
  * of that leaf next to the live one the bare specifier still imports, and the two
  * drift apart the next time core changes — no build error, no runtime throw, just

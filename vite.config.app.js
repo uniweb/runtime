@@ -82,7 +82,7 @@ const HOST_BRIDGES = [
   '@uniweb/theming',
 
   // The reconciler. React 19 keeps `createRoot`/`hydrateRoot` on this subpath,
-  // and `react-dom` (main) does NOT cover it — Rollup's external matcher is
+  // and `react-dom` (main) does NOT cover it — the bundler's external matcher is
   // exact-string, the same trap `react-dom/server` sits in.
   //
   // Bridged for the PAIRING INVARIANT: React requires the reconciler and
@@ -113,7 +113,7 @@ function manifestPlugin() {
   return {
     name: 'runtime-shell:manifest',
     writeBundle(options, bundle) {
-      const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8'))
+      const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf-8'))
 
       // Entry: the shell's main chunk (in assets/, not _importmap/ bridge modules
       // which are also marked isEntry by the import map plugin's emitFile)
@@ -157,7 +157,7 @@ function manifestPlugin() {
 export default defineConfig({
   // Root set to shell directory so index.html lands at dist/app/index.html
   // (not dist/app/src/shell/index.html)
-  root: resolve(__dirname, 'src/shell'),
+  root: resolve(import.meta.dirname, 'src/shell'),
 
   plugins: [
     react(),
@@ -174,7 +174,7 @@ export default defineConfig({
   },
 
   build: {
-    outDir: resolve(__dirname, 'dist/app'),
+    outDir: resolve(import.meta.dirname, 'dist/app'),
     emptyOutDir: true,
     // 'hidden' emits the maps but omits the `//# sourceMappingURL=` comment.
     //

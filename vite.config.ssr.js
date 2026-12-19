@@ -13,7 +13,7 @@ import { resolve } from 'path'
  * Every package this bundle must NOT inline, as REGEXES matching the package
  * AND all of its subpaths.
  *
- * ⛔ Strings are wrong here, and were wrong twice. Rollup's string matcher is
+ * ⛔ Strings are wrong here, and were wrong twice. The bundler's string matcher is
  * EXACT, so `'@uniweb/core'` does not cover `@uniweb/core/datastore`: the leaf
  * is bundled in silently, and the bundle then runs a FROZEN copy of core beside
  * the live one it imports by bare specifier. Nothing fails — there is no build
@@ -61,7 +61,7 @@ export default defineConfig({
 
     // Library configuration
     lib: {
-      entry: resolve(__dirname, 'src/ssr.js'),
+      entry: resolve(import.meta.dirname, 'src/ssr.js'),
       formats: ['es'],
       fileName: () => 'ssr.js'
     },
@@ -73,13 +73,15 @@ export default defineConfig({
     emptyOutDir: false,
 
     // Externalize dependencies - they'll be resolved at runtime
-    rollupOptions: {
+    rolldownOptions: {
       external: EXTERNAL,
       output: {
-        // Preserve module structure for better debugging
+        // One file, as ES modules
         preserveModules: false,
-        // Use ESM format
-        format: 'es'
+        format: 'es',
+        // Unminified keeps every JSDoc block too, which is most of this source: they are in `src/`,
+        // which ships beside this file.
+        comments: { legal: true, annotation: true, jsdoc: false }
       }
     },
 

@@ -34,14 +34,12 @@
  * specifiers, which is after the entry has run; whether that is worth a preload
  * hint is a separate question with a separate answer, and it is not this field.
  *
- * The entry also imports four `_importmap/` files itself (core, theming, the
- * default fetcher, the foundation loader), so they are in the closure and
- * `prefix` leaves them out: they load one wave late. That costs nothing
- * measurable, because the foundation's own bridges arrive in that wave anyway.
- * Measured 2026-10-30, 120 ms on each request, alternating builds: stating them
- * boots in 719 ms against 736 ms in WebKit and 441 ms against 424 ms in
- * Chromium, the ranges overlapping. So fewer chunks is no gain either: the whole
- * closure in one chunk, 10 requests against 29, boots in 708 ms and 460 ms.
+ * The entry imports no `_importmap/` file: each bridge re-exports from the chunk
+ * that holds the code, so `prefix` leaves out nothing the entry needs. (Until
+ * Vite 8, 2026-12-19, four bridges held code of their own and the entry imported
+ * them, one wave late. Stating them made no measurable difference, and nor did
+ * the whole closure in one chunk, 10 requests against 29: measured 2026-10-30 in
+ * WebKit and Chromium with 120 ms on each request.)
  *
  * ## ⛔ Bridges do not belong in this field — ASKED AND ANSWERED, 2026-08-19
  *
@@ -77,7 +75,7 @@
 /**
  * The entry's transitive STATIC import closure, minus the entry itself.
  *
- * @param {Record<string, {imports?: string[]}>} bundle - Rollup's output bundle
+ * @param {Record<string, {imports?: string[]}>} bundle - the build's output bundle
  * @param {string} entryFileName
  * @param {string} [prefix='assets/'] - keep the manifest's existing shape;
  *        `_importmap/` bridges are reported under `importMap`, not here

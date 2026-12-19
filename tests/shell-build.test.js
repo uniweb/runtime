@@ -1,5 +1,5 @@
 /**
- * The shell's chunks name no file by a path on the page's origin.
+ * The shell's chunks name none of its files by a path on the page's origin.
  *
  * The shell is served from an address of its own, never the page's. A chunk reaches another by a
  * relative `import("./x.js")`, which follows it wherever it is served, while a literal `assets/x.js`
@@ -22,6 +22,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 describe('the shell build', () => {
   let outDir
   let chunks
+  let bridges
   let indexHtml
   let manifest
 
@@ -38,11 +39,14 @@ describe('the shell build', () => {
         build: { outDir, emptyOutDir: true, sourcemap: false },
       })
     )
-    chunks = Object.fromEntries(
-      readdirSync(join(outDir, 'assets'))
-        .filter((f) => f.endsWith('.js'))
-        .map((f) => [f, readFileSync(join(outDir, 'assets', f), 'utf8')])
-    )
+    const scripts = (dir) =>
+      Object.fromEntries(
+        readdirSync(join(outDir, dir))
+          .filter((f) => f.endsWith('.js'))
+          .map((f) => [f, readFileSync(join(outDir, dir, f), 'utf8')])
+      )
+    chunks = scripts('assets')
+    bridges = scripts('_importmap')
     indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
     manifest = JSON.parse(readFileSync(join(outDir, 'manifest.json'), 'utf8'))
   }, 120_000)
@@ -51,9 +55,10 @@ describe('the shell build', () => {
     if (outDir) rmSync(outDir, { recursive: true, force: true })
   })
 
-  it('names no file by its assets path in any chunk', () => {
-    const named = Object.entries(chunks).flatMap(([file, code]) =>
-      [...code.matchAll(/["'`]\/?assets\/[^"'`]+["'`]/g)].map((m) => `${file}: ${m[0]}`)
+  it('names none of its own files by its assets path, in any chunk', () => {
+    // Its own: the foundation loader names `assets/style.css`, from the foundation's address.
+    const named = Object.entries({ ...chunks, ...bridges }).flatMap(([file, code]) =>
+      [...code.matchAll(/["'`]\/?assets\/([^"'`]+)["'`]/g)].filter((m) => chunks[m[1]]).map((m) => `${file}: ${m[0]}`)
     )
     expect(named).toEqual([])
   })
@@ -61,8 +66,8 @@ describe('the shell build', () => {
   it('still reaches its lazy chunks, relative to itself', () => {
     // The control: a build with no dynamic imports would pass the test above with nothing to find.
     const code = Object.values(chunks).join('\n')
-    expect(code).toMatch(/import\("\.\/link-intent-[^"]+\.js"\)/)
-    expect(code).toMatch(/import\("\.\/document-tracking-[^"]+\.js"\)/)
+    expect(code).toMatch(/import\((["'`])\.\/link-intent-[^"'`]+\.js\1\)/)
+    expect(code).toMatch(/import\((["'`])\.\/document-tracking-[^"'`]+\.js\1\)/)
   })
 
   it('leaves what a host preloads alone: the manifest names the entry and its closure', () => {

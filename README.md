@@ -24,13 +24,13 @@ Initialize the runtime with a Foundation URL:
 import initRuntime from '@uniweb/runtime'
 
 // Load foundation from URL
-initRuntime('/foundation/foundation.js', {
+initRuntime('/foundation/entry.js', {
   development: import.meta.env.DEV,
 })
 
 // Or with CSS
 initRuntime({
-  url: '/foundation/foundation.js',
+  url: '/foundation/entry.js',
   cssUrl: '/foundation/assets/style.css'
 })
 ```

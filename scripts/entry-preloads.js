@@ -34,8 +34,8 @@
  * specifiers, which is after the entry has run; whether that is worth a preload
  * hint is a separate question with a separate answer, and it is not this field.
  *
- * The entry imports no `_importmap/` file: each bridge re-exports from the chunk
- * that holds the code, so `prefix` leaves out nothing the entry needs. (Until
+ * The entry imports no `_importmap/` file: the code it shares with a bridge is in
+ * a chunk they both import, so `prefix` leaves out nothing it needs. (Until
  * Vite 8, 2026-12-19, four bridges held code of their own and the entry imported
  * them, one wave late. Stating them made no measurable difference, and nor did
  * the whole closure in one chunk, 10 requests against 29: measured 2026-10-30 in

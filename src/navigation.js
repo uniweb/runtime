@@ -199,11 +199,11 @@ export function navigateInApp(navigate, to, options) {
     if (ticket !== latest) return
     const website = globalThis.uniweb?.activeWebsite
     // A page whose content is still not here after the wait goes without the animation: a
-    // crossfade to an empty body would only draw out the wait. ⭐ And so does a move between an
-    // app's own addresses, which stays on its page (`appPath`, `@uniweb/core/resolve-route`): the
-    // page doesn't change, and how the app's screens change is the app's to draw.
-    const withinApp = !!page?.app && page === website?.activePage
-    const animate = isReady(page) && website?.viewTransitions && !withinApp
+    // crossfade to an empty body would only draw out the wait. ⭐ And so does a move between two
+    // addresses of a page that owns the path below it (`subroutes: true`, `@uniweb/core/resolve-route`):
+    // the page stays, and how its state changes is its own code's to draw.
+    const staysOnPage = !!page?.subroutes && page === website?.activePage
+    const animate = isReady(page) && website?.viewTransitions && !staysOnPage
       && typeof document !== 'undefined' && document.startViewTransition && !prefersReducedMotion
     if (!animate) {
       navigate(to, options)

@@ -192,7 +192,10 @@ export default function PageRenderer() {
   // page with nothing prerendered had only its sections' questions answered; where they took the
   // record whole from the records service, none was the one the page names itself from, and the
   // page kept the template's title, never claimed a not-found, and was made again on every render.
-  const isDynamicPending = !!(page?.dynamicContext && !website?._dynamicPageCache?.has(location.pathname))
+  // ⭐ Held by the page's own route, as `Website#_pageFor` keeps it: the route its record names, with
+  // no locale prefix and no subroute below it. ⛔ Until 2026-12-21 this asked by the address, so on a
+  // prefixed locale a record page was never found held, and stayed subscribed to the store below.
+  const isDynamicPending = !!(page?.dynamicContext && !website?._dynamicPageCache?.has(page.route))
   useEffect(() => {
     if (!isDynamicPending || !website?.dataStore) return
     website.entityStore?.fetchPageRecord(page).catch(() => {})

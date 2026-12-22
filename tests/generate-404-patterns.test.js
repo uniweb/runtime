@@ -82,7 +82,7 @@ describe('a 404 page that cannot render', () => {
   })
 })
 
-describe('the 404 shell lists the addresses below an app\'s page', () => {
+describe('the 404 shell lists the addresses below a page that owns the path below it', () => {
   const scriptOf = (html) => html.match(/<script>\(function\(\)\{var p=\[(.*?)\],r=/)?.[1] ?? ''
   const matches = (html, path) => {
     // The script's own patterns, run as the browser runs them.
@@ -93,24 +93,39 @@ describe('the 404 shell lists the addresses below an app\'s page', () => {
   it('⭐ every address below the page, never the page itself, which has its own file', () => {
     const html = build([
       { route: '/', title: 'Home', sections: [] },
-      { route: '/board', title: 'Board', app: true, sections: [{ type: 'Board' }] },
+      { route: '/board', title: 'Board', subroutes: true, sections: [{ type: 'Board' }] },
     ])
     expect(matches(html, '/board/members/42')).toBe(true)
     expect(matches(html, '/board')).toBe(false)
     expect(matches(html, '/boardroom')).toBe(false)
   })
 
-  it('an app at the root: every address but the root', () => {
-    const html = build([{ route: '/', title: 'Home', app: true, sections: [{ type: 'App' }] }])
+  it('at the root: every address but the root', () => {
+    const html = build([{ route: '/', title: 'Home', subroutes: true, sections: [{ type: 'Board' }] }])
     expect(matches(html, '/members/42')).toBe(true)
     expect(matches(html, '/')).toBe(false)
   })
 
-  it('CONTROL — a page that is not an app adds nothing', () => {
+  it('a parametric page: the addresses below each of its pages', () => {
+    const html = build([
+      { route: '/', title: 'Home', sections: [] },
+      { route: '/projects/:id', title: '[id]', isDynamic: true, subroutes: true, sections: [{ type: 'Project' }] },
+    ])
+    expect(matches(html, '/projects/7/files/a')).toBe(true)
+    expect(matches(html, '/projects/7')).toBe(true) // its own pattern, as for any parametric page
+    expect(matches(html, '/projects')).toBe(false)
+  })
+
+  it('CONTROL — a page that owns nothing below it adds nothing, and neither does a catch-all', () => {
     const html = build([
       { route: '/', title: 'Home', sections: [] },
       { route: '/board', title: 'Board', sections: [{ type: 'Board' }] },
     ])
     expect(scriptOf(html)).toBe('')
+    const wiki = build([
+      { route: '/', title: 'Home', sections: [] },
+      { route: '/wiki/:path*', title: '[...path]', isDynamic: true, subroutes: true, sections: [{ type: 'Wiki' }] },
+    ])
+    expect(scriptOf(wiki).split('/,/').length).toBe(1)
   })
 })

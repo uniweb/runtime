@@ -412,7 +412,8 @@ export function initPrerender(content, foundation, extensionsOrOptions, maybeOpt
 
   // Register SSR-safe routing so useRouting()/useActiveRoute() work during prerender.
   // renderPage() makes the page it renders active before rendering it, so
-  // activePage.route is the page being rendered, the not-found page included.
+  // activePage.route is the page being rendered, the not-found page included, and the
+  // subroute it renders at is the rest of the address (`renderedSubroute`).
   const website = uniweb.activeWebsite
   uniweb.routingComponents = {
     useLocation: () => {
@@ -428,10 +429,21 @@ export function initPrerender(content, foundation, extensionsOrOptions, maybeOpt
       // in the built output.
       const route = website?.activePage?.route || '/'
       const pathname = route.startsWith('/') ? route : `/${route}`
-      return { pathname, search: '', hash: '', state: null, key: 'default' }
+      // ⭐ An address below a page that owns the path below it is that page in a state, and its code
+      // reads which from the location, as in the browser: the page's route, and the subroute.
+      const subroute = renderedSubroute.get(website)
+      const address = subroute ? (pathname === '/' ? subroute : pathname + subroute) : pathname
+      return { pathname: address, search: '', hash: '', state: null, key: 'default' }
     },
     useParams: () => ({}),
     useNavigate: () => () => {},
+    // ⭐ The page's code says the subroute it renders names nothing (kit's `Subroutes`), so the
+    // render's outcome is `notFound`, as a parametric page's is when its record doesn't exist.
+    // Only a render of an address below the page hears it (`renderPage`): the page's own address
+    // is the site's to name, never its code's. The browser registers none, as nothing there sends a status.
+    notFound: () => {
+      if (renderedSubroute.has(website)) subrouteNotFound.add(website)
+    },
   }
 
   return uniweb
@@ -548,9 +560,12 @@ export function classifyRenderError(err) {
  *
  * @param {Page} page - Page instance to render
  * @param {Website} website - Website instance
- * @returns {{ renderedContent: string, sectionOverrideCSS: string } | { error: { type: string, message: string } }}
+ * @param {{ subroute?: string }} [options] - `subroute`: the address's part below a page that owns
+ *   the path below it (`subroutes: true`, `@uniweb/core/resolve-route`); `/`, the page itself, by default
+ * @returns {{ renderedContent: string, sectionOverrideCSS: string, notFound?: true } | { error: { type: string, message: string } }}
+ *   `notFound`: the page's code said the subroute names nothing
  */
-export function renderPage(page, website) {
+export function renderPage(page, website, { subroute = '/' } = {}) {
   // ⭐ The page it renders is the active one, by the Page itself, as in the browser
   // (`PageRenderer.jsx`): whatever adapts to the page — a header reading its next block, the
   // language switcher, page state, a contents rail — reads the page on screen. ⛔ Until 2026-11-06
@@ -558,6 +573,11 @@ export function renderPage(page, website) {
   // parametric page matches `/404`, that route names THAT page), so it rendered with another page
   // active, and a parametric page whose records were not held yet was made anew by the lookup.
   website.setActivePage(page)
+  // ⭐ And the state it renders in: below a page that owns the path below it, the subroute its code
+  // reads from the location. Set for this render, and every render sets it, so none reads another's.
+  if (typeof subroute === 'string' && subroute !== '/') renderedSubroute.set(website, subroute)
+  else renderedSubroute.delete(website)
+  subrouteNotFound.delete(website)
 
   // A page that claims content but yields no blocks has not been loaded — it is
   // not an empty page. `Page#bodyBlocks` returns [] when its sections are absent
@@ -593,8 +613,15 @@ export function renderPage(page, website) {
   // renderer asks for too (`page-overrides.js`, `PageRenderer.jsx`).
   const sectionOverrideCSS = pageOverrideCSS(page, website.themeData?.appearance)
 
+  if (subrouteNotFound.has(website)) return { renderedContent, sectionOverrideCSS, notFound: true }
   return { renderedContent, sectionOverrideCSS }
 }
+
+// ⭐ WHAT A RENDER IS OF, BEYOND ITS PAGE, kept by the graph it renders, as a feature's state is
+// (a host renders several sites in one isolate): the subroute it renders at, and whether the
+// page's code said that subroute names nothing. `renderPage` sets both for each render.
+const renderedSubroute = new WeakMap()
+const subrouteNotFound = new WeakSet()
 
 /**
  * Which section stopped a page from rendering, for a report to whoever can fix it: each block the
@@ -892,10 +919,13 @@ export function generate404Html({ baseHtml, website, siteContent }) {
   // flagged page has one — so this is a superset and cannot lose a route.
   const dynamicTemplates = siteContent.pages?.filter((p) => p.isDynamic || isDynamicRoute(p.route)) || []
   const routePatterns = dynamicTemplates.map((p) => routePatternToRegex(p.route).regex.source)
-  // ⭐ An app's page answers every address below it (`app: true`, `@uniweb/core/resolve-route`), and a
-  // static host has no file for them: on a host that serves this page for a miss, the SPA renders the app.
+  // ⭐ A page that owns the path below it answers the addresses there (`subroutes: true`,
+  // `@uniweb/core/resolve-route`), a parametric one's included, and a static host has no file for
+  // them: on a host that serves this page for a miss, the SPA resolves the address and renders that
+  // page in its state, or the not-found page where a page below it owns none. A catch-all owns
+  // none, as its own pattern takes the rest.
   for (const p of siteContent.pages || []) {
-    if (p.app !== true || isDynamicRoute(p.route)) continue
+    if (p.subroutes !== true || p.route.endsWith('*')) continue
     routePatterns.push(routePatternToRegex(p.route === '/' ? '/:path*' : `${p.route}/:path*`).regex.source)
   }
 
@@ -922,8 +952,8 @@ export function generate404Html({ baseHtml, website, siteContent }) {
     )
   }
 
-  // Inject inline script: if path matches a dynamic route, or an address below an app's page, clear
-  // #root before React mounts so the SPA renders the correct page rather than the 404 content
+  // Inject inline script: if path matches a dynamic route, or an address below a page that owns the
+  // path below it, clear #root before React mounts so the SPA renders that page, not the 404 content
   if (routePatterns.length > 0) {
     const patternList = routePatterns.map((p) => `/${p}/`).join(',')
     // The path is normalized here rather than by making every pattern accept a

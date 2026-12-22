@@ -96,7 +96,8 @@ export function createPageRenderer({ website, shell }) {
    *   when it is not:
    *   - `page` set, `html` set — the site's not-found page, for a route that names no page
    *     or a page served from elsewhere; or a page whose record does not exist, rendered in
-   *     its own not-found state.
+   *     its own not-found state; or a page that owns the path below it (`subroutes: true`),
+   *     whose code said the subroute the route names is no state of it, rendered as it showed that.
    *   - `page: null`, `html: null` — no route matched, or it names a page served from
    *     elsewhere, and the site has no not-found page. The browser shows its default
    *     not-found message.
@@ -159,6 +160,12 @@ export function createPageRenderer({ website, shell }) {
     // host that answered by the outcome sent 200 for a URL naming no record.
     const missing = !named || page?.notFound === true
 
+    // ⭐ AN ADDRESS BELOW A PAGE THAT OWNS THE PATH BELOW IT is that page in a state (`subroutes:
+    // true`): rendered at the subroute the address names, which its code reads and draws, so the
+    // first view shows what the browser will. Its code may say the subroute names nothing, and then
+    // the outcome is `notFound`, as for a missing record — said only by the render, after it.
+    const subroute = typeof target === 'string' && named?.subroutes ? (website.resolveRoute(target).subroute ?? '/') : '/'
+
     // ⭐ `renderPage` makes the page it renders active, by the Page, the not-found page included,
     // so no render sees the page an earlier request rendered. ⛔ Until 2026-10-26 the not-found
     // page rendered with whatever page this Website rendered last, so on a Website reused across
@@ -168,7 +175,7 @@ export function createPageRenderer({ website, shell }) {
     const icons = new Map()
     let result
     try {
-      result = whileReadingIcons(globalThis.uniweb, icons, () => renderPage(page, website))
+      result = whileReadingIcons(globalThis.uniweb, icons, () => renderPage(page, website, { subroute }))
     } catch (err) {
       // `renderPage` handles its own errors, but a foundation can throw from
       // module scope in ways it does not catch. Classify rather than propagate,
@@ -189,7 +196,7 @@ export function createPageRenderer({ website, shell }) {
       sectionOverrideCSS: result.sectionOverrideCSS,
       icons,
     })
-    const rendered = { outcome: missing ? 'notFound' : 'rendered', html, page, error: null }
+    const rendered = { outcome: missing || result.notFound ? 'notFound' : 'rendered', html, page, error: null }
     // In this same synchronous call, so the store holds this page's answers and no other request's.
     if (sectionData) {
       const shown = sectionRecords(page)

@@ -358,10 +358,10 @@ describe('the animated swap ends at the committed page', () => {
 })
 
 
-describe('a move between an app\'s own addresses stays on its page', () => {
-  it('swaps without the page\'s animation: the page doesn\'t change, and the app draws its screens', async () => {
+describe('a move between two addresses of a page that owns the path below it stays on the page', () => {
+  it('swaps without the page\'s animation: the page doesn\'t change, and its code draws its state', async () => {
     const { navigateInApp } = await load()
-    const board = { ...loadedPage(), app: true }
+    const board = { ...loadedPage(), subroutes: true }
     site({ '/board/members/42': board })
     globalThis.uniweb.activeWebsite.activePage = board
     const started = viewTransitions()
@@ -372,9 +372,9 @@ describe('a move between an app\'s own addresses stays on its page', () => {
     expect(started).toHaveLength(0)
   })
 
-  it('CONTROL — arriving at an app\'s page from another page is animated, as any page is', async () => {
+  it('CONTROL — arriving at such a page from another page is animated, as any page is', async () => {
     const { navigateInApp } = await load()
-    const board = { ...loadedPage(), app: true }
+    const board = { ...loadedPage(), subroutes: true }
     site({ '/board': board })
     globalThis.uniweb.activeWebsite.activePage = loadedPage()
     const started = viewTransitions()

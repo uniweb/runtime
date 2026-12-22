@@ -553,6 +553,13 @@ export function classifyRenderError(err) {
 }
 
 /**
+ * A page's HTML without what React's development build notes beside a `<Suspense>` drawn as its
+ * fallback: the error, and a stack naming the files of whoever built the site. React reads the note as
+ * it hydrates, and the browser mounts anew.
+ */
+const withoutSuspenseNotes = (html) => html.replace(/(<!--\$!-->)<template[^>]*><\/template>/g, '$1')
+
+/**
  * Render a single page to HTML.
  *
  * Handles the full per-page pipeline:
@@ -604,7 +611,7 @@ export function renderPage(page, website, { subroute = '/' } = {}) {
 
   let renderedContent
   try {
-    renderedContent = renderToString(element)
+    renderedContent = withoutSuspenseNotes(renderToString(element))
   } catch (err) {
     return { error: classifyRenderError(err) }
   }

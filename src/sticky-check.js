@@ -25,6 +25,9 @@
  * Table parts are left out: a sticky table header cell sticks within its table, though its row is
  * no taller than it is. So is a child section the runtime made sticky (`data-uw-sticky="child"`):
  * with no room — stacked at one column, or the tallest in its row — it does not stick, by design.
+ * So is a component's own panel with something beside it in its row (`sharesItsRow`): a heading
+ * beside a few closed questions is the tallest there today, and sticks once what is beside it is
+ * taller. That is the content's doing, and there is nothing to fix.
  * And so is an element whose box is sticky itself: the box moves, and the element with it — the
  * runtime's area wrapper inside a layout's own element that `page.isSticky(area)` made sticky, as
  * the docs say to. ⛔ Until 2026-11-06 that layout was told to do what it had done.
@@ -83,6 +86,28 @@ export function canStick(el) {
   const vertical = style.top !== 'auto' || style.bottom !== 'auto'
   const horizontal = style.left !== 'auto' || style.right !== 'auto'
   return (vertical && room.height > own.height + 0.5) || (horizontal && room.width > own.width + 0.5)
+}
+
+/**
+ * Whether something sits beside the element in its parent's box: a list beside a side panel. The
+ * parent is then as tall as the taller of the two, so a panel with no room is only the taller one.
+ *
+ * @param {Element} el
+ * @returns {boolean}
+ */
+export function sharesItsRow(el) {
+  const own = el.getBoundingClientRect()
+  const beside = (other) => {
+    const box = other.getBoundingClientRect()
+    const apart = box.left >= own.right - 0.5 || box.right <= own.left + 0.5
+    return box.width > 0 && apart && box.top < own.bottom && box.bottom > own.top
+  }
+  const parent = boxParent(el)
+  // Up through any `display: contents` between the two, whose children are laid out in the same box.
+  for (let node = el; node && node !== parent; node = node.parentElement) {
+    if ([...(node.parentElement?.children || [])].some((other) => other !== node && beside(other))) return true
+  }
+  return false
 }
 
 /**
@@ -177,7 +202,7 @@ function checkPage(doc) {
       )
       continue
     }
-    if (el.getAttribute('data-uw-sticky') === 'child' || canStick(el)) continue
+    if (el.getAttribute('data-uw-sticky') === 'child' || canStick(el) || sharesItsRow(el)) continue
     warned.add(el)
     console.warn(
       '[uniweb] This element is sticky but cannot move: its parent is no taller than it is, so it ' +

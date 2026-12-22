@@ -213,6 +213,38 @@ describe('the dev warning measures the settled page (warnUnmovableSticky)', () =
     expect(warn).not.toHaveBeenCalled()
   })
 
+  // A heading that sticks beside its questions, in a grid row of the component's own.
+  function questionsPage({ beside }) {
+    const visible = { display: 'block', overflowX: 'visible', overflowY: 'visible' }
+    const at = (left, width, height) => () => ({ left, right: left + width, top: 0, bottom: height, width, height })
+    const row = { _style: visible, parentElement: null, getAttribute: () => null, getBoundingClientRect: at(0, 1000, 300) }
+    const heading = {
+      _style: { ...visible, position: 'sticky', top: '96px', bottom: 'auto', left: 'auto', right: 'auto' },
+      parentElement: row,
+      getAttribute: () => null,
+      getBoundingClientRect: at(0, 400, 300),
+    }
+    const questions = { _style: visible, parentElement: row, getAttribute: () => null, getBoundingClientRect: at(480, 520, 180) }
+    row.children = beside ? [heading, questions] : [heading]
+    const doc = { body: { querySelectorAll: () => [heading, questions] } }
+    heading.ownerDocument = doc
+    return doc
+  }
+
+  it('⭐ a panel that is only the tallest in its row is left alone: a heading beside a few closed questions', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    warnUnmovableSticky(questionsPage({ beside: true }), { settled: () => Promise.resolve() })
+    await frames()
+    await frames()
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('CONTROL — the same panel alone in its box is named', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    warnUnmovableSticky(questionsPage({ beside: false }), { settled: () => Promise.resolve() })
+    await vi.waitFor(() => expect(warn.mock.calls.map(([m]) => m)).toEqual([expect.stringMatching(/cannot move.*a box the component draws/)]))
+  })
+
   it('CONTROL — still no room once the data is in, and it says so then', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { doc, records, answer } = catalogPage()

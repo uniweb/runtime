@@ -892,6 +892,12 @@ export function generate404Html({ baseHtml, website, siteContent }) {
   // flagged page has one — so this is a superset and cannot lose a route.
   const dynamicTemplates = siteContent.pages?.filter((p) => p.isDynamic || isDynamicRoute(p.route)) || []
   const routePatterns = dynamicTemplates.map((p) => routePatternToRegex(p.route).regex.source)
+  // ⭐ An app's page answers every address below it (`app: true`, `@uniweb/core/resolve-route`), and a
+  // static host has no file for them: on a host that serves this page for a miss, the SPA renders the app.
+  for (const p of siteContent.pages || []) {
+    if (p.app !== true || isDynamicRoute(p.route)) continue
+    routePatterns.push(routePatternToRegex(p.route === '/' ? '/:path*' : `${p.route}/:path*`).regex.source)
+  }
 
   let html = baseHtml
 
@@ -916,8 +922,8 @@ export function generate404Html({ baseHtml, website, siteContent }) {
     )
   }
 
-  // Inject inline script: if path matches a dynamic route, clear #root before React mounts
-  // so the SPA renders the correct page rather than the 404 content
+  // Inject inline script: if path matches a dynamic route, or an address below an app's page, clear
+  // #root before React mounts so the SPA renders the correct page rather than the 404 content
   if (routePatterns.length > 0) {
     const patternList = routePatterns.map((p) => `/${p}/`).join(',')
     // The path is normalized here rather than by making every pattern accept a

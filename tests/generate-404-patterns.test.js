@@ -81,3 +81,36 @@ describe('a 404 page that cannot render', () => {
     expect(generate404Html({ baseHtml: SHELL, website: new Website({ content: siteContent }), siteContent }).error).toBe(null)
   })
 })
+
+describe('the 404 shell lists the addresses below an app\'s page', () => {
+  const scriptOf = (html) => html.match(/<script>\(function\(\)\{var p=\[(.*?)\],r=/)?.[1] ?? ''
+  const matches = (html, path) => {
+    // The script's own patterns, run as the browser runs them.
+    const patterns = eval(`[${scriptOf(html)}]`)
+    return patterns.some((p) => p.test(path))
+  }
+
+  it('⭐ every address below the page, never the page itself, which has its own file', () => {
+    const html = build([
+      { route: '/', title: 'Home', sections: [] },
+      { route: '/board', title: 'Board', app: true, sections: [{ type: 'Board' }] },
+    ])
+    expect(matches(html, '/board/members/42')).toBe(true)
+    expect(matches(html, '/board')).toBe(false)
+    expect(matches(html, '/boardroom')).toBe(false)
+  })
+
+  it('an app at the root: every address but the root', () => {
+    const html = build([{ route: '/', title: 'Home', app: true, sections: [{ type: 'App' }] }])
+    expect(matches(html, '/members/42')).toBe(true)
+    expect(matches(html, '/')).toBe(false)
+  })
+
+  it('CONTROL — a page that is not an app adds nothing', () => {
+    const html = build([
+      { route: '/', title: 'Home', sections: [] },
+      { route: '/board', title: 'Board', sections: [{ type: 'Board' }] },
+    ])
+    expect(scriptOf(html)).toBe('')
+  })
+})

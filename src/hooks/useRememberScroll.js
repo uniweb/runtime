@@ -11,6 +11,7 @@
  * - Scrolls to top on new navigation (PUSH/REPLACE)
  * - Skips when location.hash is present (defers to useLinkInterceptor)
  * - Optionally resets block states on scroll restoration
+ * - Under the dev server, restores it after a reload too (`keepAcrossReloads`)
  *
  * Scroll container:
  * The scroll container is determined by the current page's layout metadata.
@@ -33,8 +34,38 @@
 import { useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 
-/** In-memory scroll positions keyed by React Router's location.key. */
+/** Scroll positions keyed by React Router's location.key, kept in memory for the visit. */
 const scrollPositions = new Map()
+
+/** Where this tab keeps them while the dev server loads the page again. */
+const KEPT = 'uniweb:dev-scroll'
+
+/**
+ * Keep the positions across a reload, under the dev server only. A save may load the page again there,
+ * and the page is drawn by its script, after the browser has tried to put the scroll back: each save
+ * sent whoever made it to the top. A published page has its HTML at once, and the browser does this.
+ *
+ * Only a reload reads them. A page opened by its address starts at the top, and its history entry
+ * has the key (`default`) that the page before it in the tab may have had too.
+ */
+function keepAcrossReloads(positions) {
+  try {
+    if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+      for (const [key, y] of JSON.parse(sessionStorage.getItem(KEPT)) ?? []) positions.set(key, y)
+    }
+  } catch {
+    // Nothing kept that can be read: the page opens at its top.
+  }
+  window.addEventListener('pagehide', () => {
+    try {
+      sessionStorage.setItem(KEPT, JSON.stringify([...positions]))
+    } catch {
+      // A browser that keeps nothing for the page.
+    }
+  })
+}
+
+if (import.meta.env?.DEV && typeof window !== 'undefined') keepAcrossReloads(scrollPositions)
 
 /** Read scroll position from window or element. */
 function getScrollY(container) {

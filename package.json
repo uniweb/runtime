@@ -54,6 +54,7 @@
     "@uniweb/build": "workspace:*",
     "@vitejs/plugin-react": "^6.0.0",
     "esbuild": "^0.28.0",
+    "jsdom": "^27.4.0",
     "vite": "^8.4.0",
     "vitest": "^4.1.7"
   },

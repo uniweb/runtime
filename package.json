@@ -1,6 +1,6 @@
 {
   "name": "@uniweb/runtime",
-  "version": "1.6.34",
+  "version": "1.6.35",
   "description": "Minimal runtime for loading Uniweb foundations",
   "type": "module",
   "exports": {

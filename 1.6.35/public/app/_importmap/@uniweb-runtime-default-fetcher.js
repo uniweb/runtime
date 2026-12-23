@@ -1,0 +1,1 @@
+export{t as createDefaultFetcher,n as toQuestion}from"../assets/default-fetcher-BlKKtjPy.js";

@@ -13,7 +13,7 @@ import { wireTracker } from './wire-foundation.js'
 import { loadFoundation, loadExtensions } from './foundation-loader.js'
 import { initAppearance } from './appearance.js'
 import { carryAnimations } from './carry-animations.js'
-import { carryTyping } from './carry-typing.js'
+import { carryTyping, OnceLive } from './carry-typing.js'
 import RuntimeProvider from './RuntimeProvider.jsx'
 
 /**
@@ -150,8 +150,8 @@ async function initRuntime(foundationSource, options = {}) {
 
     // Armed before the render they watch for: the one that replaces a prerendered page.
     carryAnimations(container)
-    carryTyping(container)
-    createRoot(container).render(app)
+    const send = carryTyping(container)
+    createRoot(container).render(<OnceLive run={send}>{app}</OnceLive>)
 
     // Log success
     if (!development) {

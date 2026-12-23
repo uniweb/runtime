@@ -52,6 +52,14 @@ describe('injectPageContent renders into pageShell', () => {
     expect(html).not.toContain('id="uniweb-appearance"')
   })
 
+  it('carries the script that holds a form sent too early, on a page with a form alone', () => {
+    const withForm = injectPageContent(shell, '<main><form><button>Send</button></form></main>', page, {})
+    const head = withForm.slice(0, withForm.indexOf('</head>'))
+
+    expect(head.match(/id="uniweb-sent"/g)).toHaveLength(1)
+    expect(html).not.toContain('id="uniweb-sent"')
+  })
+
   it('leaves __DATA__ whole and parsing', () => {
     const data = JSON.parse(html.match(/<script id="__DATA__" type="application\/json">([\s\S]*?)<\/script>/)[1])
     expect(data.content.pages[0].sections[0].text).toBe('see <!-- this --> and </script>')

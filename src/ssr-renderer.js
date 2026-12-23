@@ -40,6 +40,7 @@ import { DefaultLayout } from './default-layout.js'
 import { surfaceClass } from './surface.js'
 import { pageStructuredData } from './structured-data.js'
 import { writePageAppearance } from './appearance.js'
+import { writeHeldSending } from './carry-typing.js'
 import { documentTitle } from './document-title.js'
 import { escapeHtml } from '@uniweb/core/page-shell'
 import { jsonForScript } from '@uniweb/core/data-script'
@@ -683,6 +684,7 @@ export { escapeHtml }
  *   the site's verification tags (`writeHeadMeta`)
  * - Inject section override CSS
  * - Inject the pre-paint appearance script
+ * - On a page with a form, inject the script that holds one sent too early (`writeHeldSending`)
  *
  * Build layers its additional injections on top of this return value:
  * __SITE_CONTENT__ JSON, icon cache, theme CSS (build-specific).
@@ -759,6 +761,9 @@ export function injectPageContent(html, renderedContent, page, options = {}) {
     const iconScript = `<script id="__ICON_CACHE__" type="application/json">${jsonForScript(Object.fromEntries(options.icons))}</script>`
     result = result.replace('</head>', () => `  ${iconScript}\n</head>`)
   }
+
+  // A form someone sends before the page's script starts waits for it (`holdSending`).
+  result = writeHeldSending(result, renderedContent)
 
   // Replace the empty root div with pre-rendered content.
   //

@@ -1,0 +1,36 @@
+{
+  "version": "1.6.37",
+  "entry": "assets/index-DL-1VnEM.js",
+  "preloads": [
+    "assets/rolldown-runtime-Dl_DZoUm.js",
+    "assets/react-C-Xa7mcb.js",
+    "assets/client-sQFKuxJG.js",
+    "assets/react-dom-DirF0Juf.js",
+    "assets/setup-Qri2_NAH.js",
+    "assets/src-BAFxIhdf.js",
+    "assets/src-BJgL5Kim.js",
+    "assets/page-data-BHYsAfXv.js",
+    "assets/default-fetcher-DFA5mXsa.js",
+    "assets/chunk-Z7SQORRT-Dnqkwg6R.js",
+    "assets/PageRenderer-DxOo8UyW.js",
+    "assets/jsx-runtime-Kd2jWItL.js",
+    "assets/theme-D9rzokWr.js",
+    "assets/foundation-loader-ztnxzxw0.js",
+    "assets/RuntimeProvider-DyG1-7Qu.js"
+  ],
+  "importMap": {
+    "react": "_importmap/react.js",
+    "react-dom": "_importmap/react-dom.js",
+    "react-dom/server": "_importmap/react-dom-server.js",
+    "react/jsx-runtime": "_importmap/react-jsx-runtime.js",
+    "react/jsx-dev-runtime": "_importmap/react-jsx-dev-runtime.js",
+    "@uniweb/core": "_importmap/@uniweb-core.js",
+    "@uniweb/runtime/provider": "_importmap/@uniweb-runtime-provider.js",
+    "@uniweb/runtime/setup": "_importmap/@uniweb-runtime-setup.js",
+    "@uniweb/runtime/foundation-loader": "_importmap/@uniweb-runtime-foundation-loader.js",
+    "@uniweb/runtime/default-fetcher": "_importmap/@uniweb-runtime-default-fetcher.js",
+    "react-router-dom": "_importmap/react-router-dom.js",
+    "@uniweb/theming": "_importmap/@uniweb-theming.js",
+    "react-dom/client": "_importmap/react-dom-client.js"
+  }
+}

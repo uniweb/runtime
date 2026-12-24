@@ -60,6 +60,24 @@ describe('injectPageContent renders into pageShell', () => {
     expect(html).not.toContain('id="uniweb-sent"')
   })
 
+  // A site's own foundation has its stylesheet in the shell. An extension's came with the runtime, so
+  // until the page started its sections had only the classes both foundations use.
+  it("⭐ links each extension's stylesheet, after the foundation's, once", () => {
+    const withExtensions = (extensions, into = shell) => {
+      const drawn = injectPageContent(into, '<h1>About</h1>', { ...page, website: { ...page.website, config: { extensions } } }, {})
+      return { drawn, sheets: [...drawn.slice(0, drawn.indexOf('</head>')).matchAll(/<link rel="stylesheet" href="([^"]*)">/g)].map((m) => m[1]) }
+    }
+    const own = 'https://assets.test/f/1.0.0/assets/style.css'
+    const { drawn, sheets } = withExtensions(['/effects/entry.js', 'https://cdn.test/charts/entry.js', { url: '/old/foundation.js', cssUrl: '/old/a&b.css' }])
+    expect(sheets).toEqual([own, '/effects/assets/style.css', 'https://cdn.test/charts/assets/style.css', '/old/a&amp;b.css'])
+    // Drawn into a page that has them, as a host's cached shell may.
+    expect(withExtensions(['/effects/entry.js'], drawn).sheets).toEqual(sheets)
+    // One with no stylesheet to its name, and a name that isn't an address yet.
+    expect(withExtensions([{ url: '/bare/entry.js' }, 'effects']).sheets).toEqual([own])
+    // CONTROL — a site without extensions.
+    expect(withExtensions(undefined).sheets).toEqual([own])
+  })
+
   it('leaves __DATA__ whole and parsing', () => {
     const data = JSON.parse(html.match(/<script id="__DATA__" type="application\/json">([\s\S]*?)<\/script>/)[1])
     expect(data.content.pages[0].sections[0].text).toBe('see <!-- this --> and </script>')

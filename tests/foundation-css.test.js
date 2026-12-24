@@ -91,9 +91,18 @@ describe('loadFoundationCSS', () => {
     expect(doc.links).toHaveLength(2)
   })
 
-  // ⛔ Pins the caveat given to that host: the match is on the literal attribute,
-  // so a href that differs only by resolution is NOT deduped. If this ever needs
-  // to pass, the comparison must become resolved-to-resolved.
+  // An extension of the site's own is root-relative in the site's configuration, and so in the page.
+  // ⛔ Until 2026-12-24 the page was searched for the address in full, so a prerendered page that linked
+  // one would have had it twice.
+  it('⭐ skips one the page writes root-relative, as the configuration does', async () => {
+    doc = fakeDocument([stylesheet('/effects/assets/style.css')])
+    globalThis.document = doc
+    await loadFoundationCSS('https://site.example.com/effects/assets/style.css', '/effects/assets/style.css')
+    expect(doc.links).toHaveLength(1)
+  })
+
+  // ⛔ The match is on the address as written, so one written another way is a second link. If this ever
+  // needs to pass, the comparison must become resolved-to-resolved.
   it('does NOT dedupe a root-relative href against its resolved form', async () => {
     doc = fakeDocument([stylesheet('/style.css')])
     globalThis.document = doc

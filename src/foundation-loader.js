@@ -29,30 +29,33 @@ function resolveAgainstDocument(url) {
 }
 
 /**
+ * The stylesheet that goes with an entry, as `site.yml` or a host names the entry: for a URL alone, the
+ * one the convention gives (entry.js → assets/style.css, `foundationCssUrl`, which a page's shell links the
+ * primary's by too), and for an object, what it says. So a foundation that isn't built by the convention is
+ * named by an object, and one without a `cssUrl` has none.
+ *
+ * @param {string|{ url: string, cssUrl?: string }} source
+ * @returns {string|undefined}
+ */
+export const stylesheetOf = (source) => (typeof source === 'object' ? source.cssUrl : foundationCssUrl(source))
+
+/**
  * Load foundation CSS from URL.
  *
- * ⭐ **Exported for the test, and the test exists because a HOST builds on this.**
- * The skip below is what lets a shell put the stylesheet in the head itself —
- * so the sheet applies during HTML parse instead of waiting for the runtime to
- * boot, parse `__DATA__` and inject it. A host shipped that on the strength of
- * this guard (2026-08-19); until then nothing
- * asserted it, so a refactor would have produced two `<link>` tags and two
- * fetches on their lane with every test here still green.
+ * ⭐ **Skipped where the page links the stylesheet already.** That is what lets a page's HTML link it: the
+ * primary foundation's in the shell (`pageShell`), each extension's in a prerendered page
+ * (`injectPageContent`). It then applies as the HTML is read, instead of once the runtime has started. A
+ * second `<link>` would be a second fetch, and `tests/foundation-css.test.js` holds this to one.
  *
- * ⛔ **The guard is an ATTRIBUTE-VALUE match, so the href must be byte-identical
- * to what the caller passes** — and the caller passes the URL *after*
- * `resolveAgainstDocument`. An absolute `https://…` is a pass-through and
- * matches; a root-relative `/foo.css` is rewritten to `origin + /foo.css` and
- * would NOT match a literal `href="/foo.css"` in the head. If a host ever emits
- * a root-relative one, this comparison has to become resolved-to-resolved.
+ * ⛔ **The match is on the address as written**, so the page and the caller have to write one address one
+ * way. Both write what the site's configuration says, root-relative for a file of the site's own, and only
+ * the fetch is in full (`resolveAgainstDocument`).
  *
  * @param {string} url - URL to foundation's CSS file
+ * @param {string} [written] - the same, as the site's configuration has it
  */
-export async function loadFoundationCSS(url) {
-  if (!url) return
-
-  // Skip if already present (e.g., injected by SSR into the static HTML)
-  if (document.querySelector(`link[rel="stylesheet"][href="${url}"]`)) return
+export async function loadFoundationCSS(url, written = url) {
+  if (!url || document.querySelector(`link[rel="stylesheet"][href="${written}"]`)) return
 
   return new Promise((resolve) => {
     const link = document.createElement('link')
@@ -77,11 +80,7 @@ export async function loadFoundationCSS(url) {
  */
 export async function loadFoundation(source) {
   const rawUrl = typeof source === 'string' ? source : source.url
-  // Auto-derive CSS URL from JS URL by the one convention, entry.js → assets/style.css
-  // (`foundationCssUrl`, which a page's shell links the primary's stylesheet by too).
-  // Pre-Phase-5 foundations were named foundation.js + assets/foundation.css;
-  // those keep working when an explicit `cssUrl` is passed in `source`.
-  const rawCssUrl = typeof source === 'object' ? source.cssUrl : foundationCssUrl(rawUrl)
+  const rawCssUrl = stylesheetOf(source)
 
   // Phase 5: when the runtime is loaded from a different host than the
   // document (e.g. runtime served from cdn.uniweb.app, page on
@@ -98,7 +97,7 @@ export async function loadFoundation(source) {
   try {
     // Load CSS and JS in parallel
     const [, foundation] = await Promise.all([
-      cssUrl ? loadFoundationCSS(cssUrl) : Promise.resolve(),
+      cssUrl ? loadFoundationCSS(cssUrl, rawCssUrl) : Promise.resolve(),
       import(/* @vite-ignore */ url)
     ])
 

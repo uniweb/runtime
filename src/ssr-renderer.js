@@ -42,6 +42,7 @@ import { pageStructuredData } from './structured-data.js'
 import { writePageAppearance } from './appearance.js'
 import { writeHeldSending } from './carry-typing.js'
 import { documentTitle } from './document-title.js'
+import { stylesheetOf } from './foundation-loader.js'
 import { escapeHtml } from '@uniweb/core/page-shell'
 import { jsonForScript } from '@uniweb/core/data-script'
 
@@ -747,6 +748,17 @@ export function injectPageContent(html, renderedContent, page, options = {}) {
       '</head>',
       () => `  ${FONT_LINKS_MARKER}\n${themeData.links}\n</head>`
     )
+  }
+
+  // Each extension's stylesheet, after the site's own foundation's, as the browser has them once it has
+  // started (`loadFoundationCSS`, which then finds the link here). ⛔ Until 2026-12-24 only the browser
+  // added it: a prerendered page showed an extension's sections with whatever classes the two foundations
+  // happen to share, and they moved as the page started.
+  for (const source of [].concat(page?.website?.config?.extensions ?? [])) {
+    const css = stylesheetOf(source)
+    const link = `<link rel="stylesheet" href="${escapeHtml(css)}">`
+    // A name that isn't an address yet has no stylesheet, and comes back as it is.
+    if (css && css !== source && !result.includes(link)) result = result.replace('</head>', () => `  ${link}\n</head>`)
   }
 
   // Inject per-page section override CSS before </head>

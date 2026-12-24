@@ -185,6 +185,19 @@ describe('collectSiteRecords', () => {
     expect(out.errors.members).toBe('aborted')
   })
 
+  it('⛔ none, while a source did not answer, is an error and never an empty set', async () => {
+    // An index built from `[]` would drop what that source holds.
+    const { fetch } = stub([{
+      data: { members: [], posts: [] },
+      partial: { members: { source: 'backend', code: 'unreachable', detail: 'connection refused' } },
+    }])
+    const out = await collectSiteRecords(CONTENT, { locale: 'en', fetch })
+    expect(out.errors).toEqual({ members: 'a source of these records did not answer' })
+    expect(out.meta.members).toMatchObject({ partial: true, unavailable: { source: 'backend' } })
+    // CONTROL: every source of `posts` answered, and it has none.
+    expect(out.records).toEqual({ posts: [] })
+  })
+
   it('skips a query with no live lane rather than inventing one', async () => {
     // A query the service does not answer resolves to the compiled artifact's
     // path. Reading that file is the caller's business — it is in the site's own

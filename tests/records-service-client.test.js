@@ -250,6 +250,35 @@ describe("backend's shipped wire — quoted shapes", () => {
     expect(result.error).toBeUndefined()
   })
 
+  // ⛔ Until 2026-12-23 it was `[]`, which means "no records": while the source that holds them was
+  // slow or starting, a calendar said there was nothing on it.
+  it('⛔ …and with none from the others, the question failed: that is not "no records"', async () => {
+    const unavailable = { source: 'portal-b', code: 'source_unavailable', detail: 'portal-b did not answer' }
+    const { fetch } = doorStub({ data: { members: [], events: [] }, partial: { members: unavailable } })
+    const f = createDefaultFetcher({ fetch })
+    const [members, events] = await Promise.all([f.resolve(list), f.resolve({ ...list, query: 'events', as: 'events' })])
+    expect(members.data).toBeNull()
+    // A section may print it to a visitor, so it says nothing of the source; `meta` does.
+    expect(members.error).toBe('a source of these records did not answer')
+    expect(members.meta).toMatchObject({ partial: true, unavailable })
+    // CONTROL — a key of the same answer that every source answered: no records.
+    expect(events.data).toEqual([])
+    expect(events.error).toBeUndefined()
+  })
+
+  it('…nor does it lose the pages an exhaustive caller already has', async () => {
+    const unavailable = { source: 'portal-b', code: 'source_unavailable', detail: 'portal-b did not answer' }
+    let n = 0
+    const { fetch } = doorStub(() => (n++ === 0
+      ? { data: { members: [{ $uuid: 'u1' }] }, cursors: { members: 'c1' } }
+      : { data: { members: [] }, partial: { members: unavailable } }))
+    const f = createDefaultFetcher({ fetch })
+    const result = await f.resolve({ ...list, exhaustive: true })
+    expect(result.data).toEqual([{ $uuid: 'u1' }])
+    expect(result.meta).toMatchObject({ partial: true, unavailable })
+    expect(result.error).toBeUndefined()
+  })
+
   it('no cursor and no partial source means the answer IS the whole population', async () => {
     const { fetch } = doorStub({ data: { members: [{ $uuid: 'u1' }] }, whole: {} })
     const f = createDefaultFetcher({ fetch })

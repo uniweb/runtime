@@ -455,6 +455,42 @@ describe('what crosses the door', () => {
     expect(entryFor(entries)).toMatchObject({ outcome: 'failed', error: 'cannot place this address' })
   })
 
+  it('⛔ no record from a service whose source did not answer: the entry says `failed`, and the page is not a 404', async () => {
+    // A member's public page while their site's backend is slow or starting. "None" was an answer
+    // like any other, so the page was not found, and the host kept it (until 2026-12-23).
+    const hosted = () => site({
+      config: {
+        services: { records: '/_records/ask/{locale}' },
+        queries: { posts: { schema: '@/post', sort: 'title', limit: 20 } },
+      },
+    })
+    const shell = '<html><head></head><body><div id="root"></div></body></html>'
+    const visit = async (answer) => {
+      const website = initPrerender(hosted(), foundation, []).activeWebsite
+      const entries = await loadPageData({ website, route: '/posts/b', fetch: async () => response(answer) })
+      hydrateDataStore(website, entries)
+      return {
+        entries: entries.filter((e) => e.config.ask), // the record's question, not the layout's files
+        website,
+        outcome: createPageRenderer({ website, shell }).render('/posts/b').outcome,
+      }
+    }
+
+    const slow = await visit({ data: { posts: [] }, partial: { posts: { source: 'backend', code: 'unreachable', detail: 'it did not answer' } } })
+    expect(slow.entries.map((e) => e.outcome)).toEqual(['failed'])
+    expect(slow.entries[0].error).toBe('a source of these records did not answer')
+    expect(slow.outcome).toBe('rendered')
+    // The section is still waiting, so the browser asks the question again.
+    const page = slow.website.getPage('/posts/b')
+    expect(blocksOf(page).filter((b) => b.type === 'PostDetail')
+      .map((b) => slow.website.entityStore.resolve(b, getComponentMeta(b.type)).status)).toEqual(['pending'])
+
+    // CONTROL — the same "none", with every source answering, is a record that does not exist.
+    const none = await visit({ data: { posts: [] } })
+    expect(none.entries.map((e) => e.outcome)).toEqual(['fetched'])
+    expect(none.outcome).toBe('notFound')
+  })
+
   it('⭐ an entry carried unread is what the browser reads: as JSON, without its `outcome`', async () => {
     const server = initPrerender(external(), foundation, []).activeWebsite
     const entries = await loadPageData({ website: server, route: '/ext', fetch: async () => response(POSTS) })

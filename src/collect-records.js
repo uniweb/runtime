@@ -80,7 +80,8 @@ import { requireTransport } from './require-transport.js'
  *   `records` and `errors`: a walk that failed or was aborted with pages already
  *   in hand keeps them, marked. ⛔ Losing them would be indistinguishable from
  *   "this query has no records", and on an abort every in-flight key fails at
- *   once — so discarding would lose the corpus, not a key.
+ *   once — so discarding would lose the corpus, not a key. For the same reason a
+ *   key with no records, when a source of it did not answer, is in `errors` alone.
  */
 export async function collectSiteRecords(
   content,

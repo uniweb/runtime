@@ -422,6 +422,7 @@ async function flushAsked(url, queue, doFetch) {
   const cursors = parsed && typeof parsed.cursors === 'object' && parsed.cursors ? parsed.cursors : {}
   // ⭐ `partial[key]` — `{ source, code, detail }`: a source of that key did not answer,
   // and the key carries what the others returned. Unread, a degraded key looked complete.
+  // With nothing from the others it is a failed question, below.
   const degraded = parsed && typeof parsed.partial === 'object' && parsed.partial ? parsed.partial : {}
   queue.forEach((entry, i) => {
     const key = keys[i]
@@ -478,6 +479,16 @@ async function flushAsked(url, queue, doFetch) {
       unavailable: key in degraded ? degraded[key] : undefined,
       pages: entry.page && entry.page > 1 ? entry.page : undefined,
     })
+    // ⛔ NONE, WITH A SOURCE THAT DID NOT ANSWER, IS NOT "NO RECORDS": nobody knows what that
+    // source holds. Read as an answer it is final: a section says there is nothing, a record's
+    // page is a 404, a host keeps the page and the browser never asks again. As a failed question
+    // the key is `null` with `block.dataError`, the page's record is unknown, and the next render
+    // asks. Why it did not answer stays in `meta.unavailable`: a section may print its error to
+    // a visitor, and that detail can name a server's own address.
+    if (meta?.unavailable && !(Array.isArray(collected) ? collected.length : collected)) {
+      entry.resolve({ data: null, error: 'a source of these records did not answer', meta })
+      return
+    }
     entry.resolve(meta ? { data: collected, meta } : { data: collected })
   })
 

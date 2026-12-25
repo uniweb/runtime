@@ -208,6 +208,24 @@ describe("backend's shipped wire — quoted shapes", () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
+  // ⛔ A long answer comes in pieces, so a service that fails partway has sent its `200` already: it
+  // cuts the connection and leaves the JSON open (the records contract, §5). What arrived is not a
+  // shorter list, whether the browser reports the cut or hands over the text it got.
+  it.each([
+    ['the connection is cut', () => new ReadableStream({
+      start: (c) => c.enqueue(new TextEncoder().encode('{"data":{"members":[{"$name":"ada"},')),
+      pull: (c) => c.error(new TypeError('terminated')),
+    })],
+    ['the text just ends', () => '{"data":{"members":[{"$name":"ada"},'],
+  ])('an answer that breaks off is a failed request for every key of the batch: %s', async (_how, body) => {
+    const fetch = vi.fn(async () => new Response(body(), { status: 200, headers: { 'content-type': 'application/json' } }))
+    const f = createDefaultFetcher({ fetch })
+    const [a, b] = await Promise.all([f.resolve(list), f.resolve(record)])
+    expect(a).toEqual({ data: null, error: expect.any(String) })
+    expect(b).toEqual(a)
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
   // ⭐ REVERSED 2026-09-06 [Diego]. This test used to assert `cursors` were
   // "received and ignored". They are read now, because a cursor is how the service
   // says more records remain: the old behaviour rendered part of a list with nothing

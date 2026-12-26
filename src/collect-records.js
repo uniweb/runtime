@@ -33,7 +33,13 @@
  *
  * ## What the caller supplies
  *
- * ⭐ **The transport, and nothing else.** A host outside a browser decides how a
+ * ⭐ **The transport, and the site's foundation where it is loaded.** The foundation names an entity
+ * whose title is made of several fields (`titleFor`, `@uniweb/core/data-keys`), and what a host makes
+ * of the records it makes elsewhere, with no foundation: a search index, `llms.txt`. So each such
+ * record leaves here with its title, as `$title`, which `recordTitle` reads first. Without the
+ * foundation, a record is named by its fields' names, as it was until 2026-12-26.
+ *
+ * As for the transport, a host outside a browser decides how a
  * site-relative address is dispatched — through its own origin, a service
  * binding, a forwarding table that turns `/_…` into an upstream — and hands that
  * in as `fetch`. **Framework decides what to ask and how to read the answer;
@@ -45,6 +51,7 @@
  * its own compiled artifacts, which the caller already has.
  */
 
+import { titleFor } from '@uniweb/core/data-keys'
 import { resolveFetchConfigs } from '@uniweb/core/fetch-config'
 import { resolveRecordsService } from '@uniweb/core/records-service'
 import { createDefaultFetcher } from './default-fetcher.js'
@@ -60,6 +67,8 @@ import { requireTransport } from './require-transport.js'
  * @param {Function} options.fetch - the transport, `(url, init) => Response`. Required: a missing
  *   one is refused, never replaced by the ambient `fetch` (`require-transport.js`)
  * @param {AbortSignal} [options.signal]
+ * @param {Object} [options.foundation] - the site's foundation, as loaded, to name the records by
+ * @param {Object[]} [options.extensions] - its extensions, the same
  * @param {string[]} [options.only] - restrict to these query names
  * @param {boolean} [options.whole=false] - what to ask for. `false` is the brief a
  *   list shows; **`true` — whole records — is what an index wants**: a brief index
@@ -85,7 +94,7 @@ import { requireTransport } from './require-transport.js'
  */
 export async function collectSiteRecords(
   content,
-  { locale, fetch, signal, only = null, whole = false, maxPages } = {},
+  { locale, fetch, signal, foundation = null, extensions = [], only = null, whole = false, maxPages } = {},
 ) {
   // ⛔ Before the empties below: those are states of a site, while a lost transport is the caller's
   // wiring, and a site with no live records must not hide it.
@@ -129,8 +138,11 @@ export async function collectSiteRecords(
     // ⭐ Data and an error are not exclusive: a partial walk reports both, and
     // the caller decides whether partial is usable. Only a walk that collected
     // nothing leaves the key out of `records` entirely.
-    if (Array.isArray(result?.data)) records[name] = result.data
-    else if (!result?.error) records[name] = []
+    if (Array.isArray(result?.data)) {
+      records[name] = result.data
+      const named = titleFor(queries[name]?.schema, [foundation, ...extensions])
+      if (named) for (const record of result.data) record.$title = named(record)
+    } else if (!result?.error) records[name] = []
     if (result?.meta) meta[name] = result.meta
   }))
 

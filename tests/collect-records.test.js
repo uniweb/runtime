@@ -105,6 +105,23 @@ describe('collectSiteRecords', () => {
   // ⛔ Each of these is an ordinary state of a site, not a fault. A static site's
   // corpus comes from artifacts the caller already has; throwing here would make
   // "this site has no live records" indistinguishable from a transport failure.
+  // What a host makes of these records it makes with no foundation loaded, so each leaves here named.
+  it('names each record of a type the foundation names, whole or not, and touches no other', async () => {
+    const answer = () => stub([{ data: { members: [{ $uuid: 'u1', brief: { first: 'Ada', last: 'Lovelace' } }], posts: [{ $uuid: 'p1', title: 'Hello' }] } }])
+    const foundation = { default: { titles: { '@std/person': ({ brief }) => `${brief.first} ${brief.last}` } } }
+
+    const named = await collectSiteRecords(CONTENT, { locale: 'en', fetch: answer().fetch, foundation, whole: true })
+    expect(named.records.members[0].$title).toBe('Ada Lovelace')
+    expect(named.records.posts[0]).toEqual({ $uuid: 'p1', title: 'Hello' })
+
+    const byExtension = await collectSiteRecords(CONTENT, { locale: 'en', fetch: answer().fetch, foundation: { default: {} }, extensions: [foundation] })
+    expect(byExtension.records.members[0].$title).toBe('Ada Lovelace')
+
+    // CONTROL — a host that hands none in gets them as before
+    const plain = await collectSiteRecords(CONTENT, { locale: 'en', fetch: answer().fetch })
+    expect(plain.records.members[0]).not.toHaveProperty('$title')
+  })
+
   it('returns empty, and asks nothing, when the site has no records service', async () => {
     const fetch = vi.fn()
     const noService = { config: { ...CONTENT.config, services: { search: '/_search' } } }

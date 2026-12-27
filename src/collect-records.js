@@ -33,11 +33,12 @@
  *
  * ## What the caller supplies
  *
- * ⭐ **The transport, and the site's foundation where it is loaded.** The foundation names an entity
- * whose title is made of several fields (`titleFor`, `@uniweb/core/data-keys`), and what a host makes
- * of the records it makes elsewhere, with no foundation: a search index, `llms.txt`. So each such
- * record leaves here with its title, as `$title`, which `recordTitle` reads first. Without the
- * foundation, a record is named by its fields' names, as it was until 2026-12-26.
+ * ⭐ **The transport, and the site's foundation where it is loaded.** The foundation says what an entity
+ * is called and the line that describes it, where its type does (`previewFor`, `@uniweb/core/data-keys`),
+ * and what a host makes of the records it makes elsewhere, with no foundation: a search index,
+ * `llms.txt`. So each such record leaves here with both, as `$title` and `$description`, which
+ * `recordTitle` and `recordDescription` read first. Without the foundation, a record goes by its
+ * fields' names, as it did until 2026-12-26.
  *
  * As for the transport, a host outside a browser decides how a
  * site-relative address is dispatched — through its own origin, a service
@@ -51,9 +52,10 @@
  * its own compiled artifacts, which the caller already has.
  */
 
-import { titleFor } from '@uniweb/core/data-keys'
+import { previewFor } from '@uniweb/core/data-keys'
 import { resolveFetchConfigs } from '@uniweb/core/fetch-config'
 import { resolveRecordsService } from '@uniweb/core/records-service'
+import { recordMarks } from '@uniweb/core/route-match'
 import { createDefaultFetcher } from './default-fetcher.js'
 import { requireTransport } from './require-transport.js'
 
@@ -140,8 +142,8 @@ export async function collectSiteRecords(
     // nothing leaves the key out of `records` entirely.
     if (Array.isArray(result?.data)) {
       records[name] = result.data
-      const named = titleFor(queries[name]?.schema, [foundation, ...(extensions || [])])
-      if (named) for (const record of result.data) if (record) record.$title = named(record)
+      const preview = previewFor(queries[name]?.schema, [foundation, ...(extensions || [])])
+      if (preview) for (const record of result.data) if (record) Object.assign(record, recordMarks(preview(record)))
     } else if (!result?.error) records[name] = []
     if (result?.meta) meta[name] = result.meta
   }))

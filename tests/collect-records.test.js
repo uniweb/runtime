@@ -105,13 +105,15 @@ describe('collectSiteRecords', () => {
   // ⛔ Each of these is an ordinary state of a site, not a fault. A static site's
   // corpus comes from artifacts the caller already has; throwing here would make
   // "this site has no live records" indistinguishable from a transport failure.
-  // What a host makes of these records it makes with no foundation loaded, so each leaves here named.
-  it('names each record of a type the foundation names, whole or not, and touches no other', async () => {
-    const answer = () => stub([{ data: { members: [{ $uuid: 'u1', brief: { first: 'Ada', last: 'Lovelace' } }], posts: [{ $uuid: 'p1', title: 'Hello' }] } }])
-    const foundation = { default: { titles: { '@std/person': ({ brief }) => `${brief.first} ${brief.last}` } } }
+  // What a host makes of these records it makes with no foundation loaded, so each leaves here with its
+  // title and its line.
+  it('marks each record of a type the foundation previews, whole or not, and touches no other', async () => {
+    const answer = () => stub([{ data: { members: [{ $uuid: 'u1', brief: { first: 'Ada', last: 'Lovelace', field: 'Engines', photo: '/ada.jpg' } }], posts: [{ $uuid: 'p1', title: 'Hello' }] } }])
+    const foundation = { default: { previews: { '@std/person': ({ brief }) => ({ title: `${brief.first} ${brief.last}`, description: brief.field, image: brief.photo }) } } }
 
     const named = await collectSiteRecords(CONTENT, { locale: 'en', fetch: answer().fetch, foundation, whole: true })
-    expect(named.records.members[0].$title).toBe('Ada Lovelace')
+    expect(named.records.members[0]).toMatchObject({ $title: 'Ada Lovelace', $description: 'Engines' })
+    expect(named.records.members[0]).not.toHaveProperty('$image')
     expect(named.records.posts[0]).toEqual({ $uuid: 'p1', title: 'Hello' })
 
     const byExtension = await collectSiteRecords(CONTENT, { locale: 'en', fetch: answer().fetch, foundation: { default: {} }, extensions: [foundation] })
@@ -120,12 +122,13 @@ describe('collectSiteRecords', () => {
     // CONTROL — a host that hands none in gets them as before
     const plain = await collectSiteRecords(CONTENT, { locale: 'en', fetch: answer().fetch })
     expect(plain.records.members[0]).not.toHaveProperty('$title')
+    expect(plain.records.members[0]).not.toHaveProperty('$description')
   })
 
   // One thing it can't name must not cost a host the whole walk, every other query's records included.
   it('⛔ passes over a record that is none, and takes `null` for no extensions', async () => {
     const { fetch } = stub([{ data: { members: [null, { $uuid: 'u1', first: 'Ada' }], posts: [{ $uuid: 'p1', title: 'Hello' }] } }])
-    const foundation = { default: { titles: { '@std/person': (person) => person.first } } }
+    const foundation = { default: { previews: { '@std/person': (person) => ({ title: person.first, description: undefined }) } } }
     const out = await collectSiteRecords(CONTENT, { locale: 'en', fetch, foundation, extensions: null })
     expect(out.errors).toBeNull()
     expect(out.records.members).toEqual([null, { $uuid: 'u1', first: 'Ada', $title: 'Ada' }])

@@ -43,6 +43,8 @@ function site(config = {}) {
         { route: '/', isIndex: true, title: 'Home', sections: [] },
         { route: '/books', title: 'Books', sections: [] },
         { route: '/books/field-guide', title: 'Field Guide', description: 'A book.', sections: [] },
+        // As the page of a record whose picture is a portrait (`applyRecordHead`, core)
+        { route: '/authors/ada', title: 'Ada Lovelace', seo: { image: '/img/ada.jpg', thumbnail: true }, sections: [] },
       ],
     },
   })
@@ -124,6 +126,13 @@ describe('the prerendered head', () => {
     expect(tags).toContain('meta property=og:site_name Acme')
   })
 
+  // X and Discord cut a tall picture through its middle in the wide card, and show it beside the text in the other.
+  it('asks for the wide card, and for the small one where the wide one would cut the picture', () => {
+    const card = (route) => headTags(injectPageContent(STALE_SHELL, '<p>x</p>', pageOf(website, route))).filter((t) => /twitter:card|og:image/.test(t))
+    expect(card('/books/field-guide')).toEqual(['meta name=twitter:card summary_large_image', `meta property=og:image ${ADDRESS}og/default.png`])
+    expect(card('/authors/ada')).toEqual(['meta name=twitter:card summary', `meta property=og:image ${ADDRESS}img/ada.jpg`])
+  })
+
   it('drops the shell’s hreflang for a site in one locale, and writes a multilingual page’s own', () => {
     expect(tags.some((t) => t.startsWith('link alternate'))).toBe(false)
     const two = site({ url: 'https://example.com', languages: ['en', 'fr'] })
@@ -155,6 +164,7 @@ describe('⭐ parity — hydrating the page changes nothing a crawler read', () 
     ['the home page', { url: ADDRESS, trailingSlash: true, description: 'Software architect.' }, '/'],
     ['a page in two locales', { url: 'https://example.com', languages: ['en', 'fr'] }, '/books'],
     ['a page whose address is unknown', {}, '/books'],
+    ['a page whose picture is shown small', { url: ADDRESS }, '/authors/ada'],
   ]) {
     it(label, () => {
       const website = site(config)

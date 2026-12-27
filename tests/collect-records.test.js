@@ -122,6 +122,16 @@ describe('collectSiteRecords', () => {
     expect(plain.records.members[0]).not.toHaveProperty('$title')
   })
 
+  // One thing it can't name must not cost a host the whole walk, every other query's records included.
+  it('⛔ passes over a record that is none, and takes `null` for no extensions', async () => {
+    const { fetch } = stub([{ data: { members: [null, { $uuid: 'u1', first: 'Ada' }], posts: [{ $uuid: 'p1', title: 'Hello' }] } }])
+    const foundation = { default: { titles: { '@std/person': (person) => person.first } } }
+    const out = await collectSiteRecords(CONTENT, { locale: 'en', fetch, foundation, extensions: null })
+    expect(out.errors).toBeNull()
+    expect(out.records.members).toEqual([null, { $uuid: 'u1', first: 'Ada', $title: 'Ada' }])
+    expect(out.records.posts).toHaveLength(1)
+  })
+
   it('returns empty, and asks nothing, when the site has no records service', async () => {
     const fetch = vi.fn()
     const noService = { config: { ...CONTENT.config, services: { search: '/_search' } } }

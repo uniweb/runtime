@@ -94,7 +94,7 @@ import { requireTransport } from './require-transport.js'
  */
 export async function collectSiteRecords(
   content,
-  { locale, fetch, signal, foundation = null, extensions = [], only = null, whole = false, maxPages } = {},
+  { locale, fetch, signal, foundation = null, extensions = null, only = null, whole = false, maxPages } = {},
 ) {
   // ⛔ Before the empties below: those are states of a site, while a lost transport is the caller's
   // wiring, and a site with no live records must not hide it.
@@ -140,8 +140,8 @@ export async function collectSiteRecords(
     // nothing leaves the key out of `records` entirely.
     if (Array.isArray(result?.data)) {
       records[name] = result.data
-      const named = titleFor(queries[name]?.schema, [foundation, ...extensions])
-      if (named) for (const record of result.data) record.$title = named(record)
+      const named = titleFor(queries[name]?.schema, [foundation, ...(extensions || [])])
+      if (named) for (const record of result.data) if (record) record.$title = named(record)
     } else if (!result?.error) records[name] = []
     if (result?.meta) meta[name] = result.meta
   }))

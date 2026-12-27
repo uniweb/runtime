@@ -44,7 +44,7 @@ function site(config = {}) {
         { route: '/books', title: 'Books', sections: [] },
         { route: '/books/field-guide', title: 'Field Guide', description: 'A book.', sections: [] },
         // As the page of a record whose picture is a portrait (`applyRecordHead`, core)
-        { route: '/authors/ada', title: 'Ada Lovelace', seo: { image: '/img/ada.jpg', thumbnail: true }, sections: [] },
+        { route: '/authors/ada', title: 'Ada Lovelace', seo: { image: '/img/ada.jpg', narrowImage: true }, sections: [] },
       ],
     },
   })

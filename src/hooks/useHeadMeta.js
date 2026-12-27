@@ -132,7 +132,7 @@ function setAlternates(alternates) {
  * @param {string} meta.og.title - OG title
  * @param {string} meta.og.description - OG description
  * @param {string} meta.og.image - OG image URL
- * @param {boolean} meta.og.thumbnail - the image is one a wide frame would cut
+ * @param {boolean} meta.og.narrowImage - the image is one a wide frame would cut
  * @param {string} meta.og.url - OG URL
  * @param {Object} options - Hook options
  * @param {string} options.siteName - Site name for title suffix
@@ -173,7 +173,7 @@ export function useHeadMeta(meta, options = {}) {
       setMetaContent('og:site_name', meta.og.siteName || null)
 
       // Twitter cards (fallback to OG values)
-      setMetaContent('twitter:card', meta.og.image && !meta.og.thumbnail ? 'summary_large_image' : 'summary')
+      setMetaContent('twitter:card', meta.og.image && !meta.og.narrowImage ? 'summary_large_image' : 'summary')
       setMetaContent('twitter:site', meta.twitter?.site || null)
       setMetaContent('twitter:title', meta.og.title || meta.title || null)
       setMetaContent('twitter:description', meta.og.description || meta.description || null)
@@ -216,7 +216,7 @@ export function useHeadMeta(meta, options = {}) {
     meta?.og?.title,
     meta?.og?.description,
     meta?.og?.image,
-    meta?.og?.thumbnail,
+    meta?.og?.narrowImage,
     meta?.og?.url,
     meta?.og?.siteName,
     meta?.twitter?.site,

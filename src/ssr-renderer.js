@@ -840,7 +840,7 @@ function writeHeadMeta(html, page) {
     ['property', 'og:image', og.image],
     ['property', 'og:url', og.url],
     // The wide card, except for a picture a wide frame would cut, such as a portrait (`Page#getHeadMeta`).
-    ['name', 'twitter:card', og.image && !og.thumbnail ? 'summary_large_image' : 'summary'],
+    ['name', 'twitter:card', og.image && !og.narrowImage ? 'summary_large_image' : 'summary'],
     ['name', 'twitter:site', meta.twitter?.site],
     ['name', 'twitter:title', og.title],
     ['name', 'twitter:description', og.description],
